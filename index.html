@@ -227,6 +227,27 @@ footer{color:var(--muted);font-size:.88rem;margin-top:48px;max-width:70ch}
     <div class="num" aria-hidden="true">3</div>
     <div class="stepbody">
       <h2>Adjust the settings</h2>
+      <div class="group">
+        <h3>Your printer</h3>
+        <div class="fields">
+          <label class="f"><span>Print in</span>
+            <select id="colour">
+              <option value="colour">Colour</option>
+              <option value="bw">Black and white</option>
+            </select>
+          </label>
+          <p class="hint under">Black and white turns the whole PDF grey, so the preview shows how coloured text, diagrams and highlights will look on paper.</p>
+          <label class="f"><span>My printer flips on</span>
+            <select id="flip">
+              <option value="ask">Not sure, tell me each time</option>
+              <option value="long">Long edge</option>
+              <option value="short">Short edge</option>
+            </select>
+          </label>
+          <p class="hint under" id="flipHint">Pick the two-sided setting you leave your printer on. Pustika turns the back pages to match, so you never have to change it between layouts.</p>
+        </div>
+      </div>
+ 
  
       <div class="group" id="cardPanel" hidden>
         <h3>Flash cards</h3>
@@ -341,20 +362,6 @@ Happens in the matrix</pre><span class="res">Above the --- line goes on the fron
         </div>
       </div>
  
-      <div class="group">
-        <h3>Your printer</h3>
-        <div class="fields">
-          <label class="f"><span>My printer flips on</span>
-            <select id="flip">
-              <option value="ask">Not sure, tell me each time</option>
-              <option value="long">Long edge</option>
-              <option value="short">Short edge</option>
-            </select>
-          </label>
-          <p class="hint under" id="flipHint">Pick the two-sided setting you leave your printer on. Pustika turns the back pages to match, so you never have to change it between layouts.</p>
-        </div>
-      </div>
- 
       <details class="group">
         <summary>Paper, margins and binding</summary>
         <div class="fields">
@@ -425,6 +432,14 @@ Happens in the matrix</pre><span class="res">Above the --- line goes on the fron
 <!-- Core: layout planning and PDF building. No DOM access, so it can be tested on its own. -->
 <script id="core">
 const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+ 
+// Paints a white layer over the page in Saturation blend mode. That keeps each spot's brightness and removes
+// its colour, so everything underneath, including copied PDF pages, prints in shades of grey.
+function makeGrey(doc, page, gsRef) {
+  const P = PDFLib, key = page.node.newExtGState('GS', gsRef);
+  page.pushOperators(P.pushGraphicsState(), P.setGraphicsState(key), P.setFillingRgbColor(1, 1, 1),
+    P.rectangle(0, 0, page.getWidth(), page.getHeight()), P.fill(), P.popGraphicsState());
+}
 const MM = 72 / 25.4;
 const PAPER = { a4: [595.28, 841.89], letter: [612, 792] };
 const RECALL_SIZE = [595.28, 841.89];
@@ -756,6 +771,7 @@ async function renderPdf(srcDoc, info, trims, plan, sessions, onProgress) {
   }
   const markColor = rgb(0.55, 0.58, 0.63), ruleColor = rgb(0.8, 0.82, 0.86);
   const labelFont = plan.pages.some(pg => (pg.notes || []).some(n => n.label)) ? await out.embedFont(StandardFonts.HelveticaBold) : null;
+  const greyRef = plan.bw ? out.context.register(out.context.obj({ Type: 'ExtGState', BM: 'Saturation' })) : null;
   for (const pg of plan.pages) {
     const page = out.addPage([pg.w, pg.h]);
     if (pg.turn) page.setRotation(degrees(180));
@@ -769,6 +785,7 @@ async function renderPdf(srcDoc, info, trims, plan, sessions, onProgress) {
       if (n.style) { drawNoteArea(page, n, labelFont); continue; }
       for (let y = n.y + n.h - 2; y > n.y; y -= 7 * MM) page.drawLine({ start: { x: n.x, y }, end: { x: n.x + n.w, y }, thickness: 0.5, color: ruleColor });
     }
+    if (greyRef) makeGrey(out, page, greyRef);
   }
   return out.save();
 }
@@ -1254,7 +1271,7 @@ const ICONS = (() => {
 $('layouts').innerHTML = Object.entries(LAYOUTS).map(([k, L], i) =>
   `<label class="tile"><input type="radio" name="layout" value="${k}" ${i === 0 ? 'checked' : ''}><svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${ICONS[k] || ''}</svg>${L.name}</label>`).join('');
  
-const fields = ['range', 'split', 'sessionSize', 'recall', 'trim', 'trimMode', 'pad', 'paper', 'margin', 'gutter', 'cleanup', 'textSize', 'cardsPerSheet', 'cardPairs', 'bind', 'nsOrient', 'nsPlace', 'nsStyle', 'nsSize', 'nsSide', 'nsCornell', 'flip'];
+const fields = ['range', 'split', 'sessionSize', 'recall', 'trim', 'trimMode', 'pad', 'paper', 'margin', 'gutter', 'cleanup', 'textSize', 'cardsPerSheet', 'cardPairs', 'bind', 'nsOrient', 'nsPlace', 'nsStyle', 'nsSize', 'nsSide', 'nsCornell', 'flip', 'colour'];
  
 function readOpts() {
   return {
@@ -1267,7 +1284,7 @@ function readOpts() {
     bind: Math.min(30, Math.max(0, +$('bind').value || 0)),
     nsOrient: $('nsOrient').value, nsPlace: $('nsPlace').value, nsStyle: $('nsStyle').value,
     nsSize: +$('nsSize').value || 65, nsSide: $('nsSide').value, nsCornell: $('nsCornell').checked,
-    flip: $('flip').value,
+    flip: $('flip').value, colour: $('colour').value,
   };
 }
  
@@ -1430,7 +1447,9 @@ function updatePreview() {
     sum += ` Sessions of ${best} pages fill pocket books with no blanks.`;
   }
   $('summary').textContent = sum;
-  $('howto').innerHTML = printAdvice(plan).map(l => `<p>${l}</p>`).join('');
+  const advice = printAdvice(plan);
+  if (o.colour === 'bw') advice.splice(1, 0, 'In the print dialog, also set Colour to <b>Black and white</b>.');
+  $('howto').innerHTML = advice.map(l => `<p>${l}</p>`).join('');
 }
  
 function setStatus(msg, err) { $('status').textContent = msg; $('status').className = 'status' + (err ? ' err' : ''); }
@@ -1871,6 +1890,7 @@ async function generate() {
       trims = o.trim ? await measureTrims(indices, o) : null;
       plan = markTurns(planLayout(sessions, o, aspectFn(S.info, trims)), o.flip);
     }
+    plan.bw = o.colour === 'bw';
     setStatus('Building PDF…'); await tick();
     const bytes = await renderPdf(S.srcDoc, S.info, trims, plan, sessions, async m => { setStatus(m); await tick(); });
     if (S.url) URL.revokeObjectURL(S.url);
@@ -1878,10 +1898,11 @@ async function generate() {
     $('dl').href = S.url; $('dl').download = `${S.name}-${o.layout}.pdf`; $('open').href = S.url;
     Object.assign(S, { outBytes: bytes, outDoc: null, outName: `${S.name}-${o.layout}`, resultKey: JSON.stringify(o) + '#' + S.builtKey });
     const edge = flipEdge(plan);
-    $('printTip').textContent = plan.singleSided
+    $('printTip').textContent = (plan.singleSided
       ? 'In the print dialog, turn two-sided printing off, keep the same paper size, and choose actual size (100%).'
-      : `In the print dialog, turn on two-sided printing with flip on ${edge} edge, keep the same paper size, and choose actual size (100%).`
-        + (plan.pages.some(pg => pg.turn) ? ' Back pages look upside down on screen because they\u2019re turned for your printer; they print the right way up.' : '');
+      : `In the print dialog, turn on two-sided printing with flip on ${edge} edge, keep the same paper size, and choose actual size (100%).`)
+      + (plan.bw ? ' Also set Colour to Black and white, so the printer uses only black ink.' : '')
+      + (plan.pages.some(pg => pg.turn) ? ' Back pages look upside down on screen because they\u2019re turned for your printer; they print the right way up.' : '');
     if (o.layout === 'cards') {
       const c = plan.sessions[0];
       $('sessTable').innerHTML = `<thead><tr><th>Cards</th><th>Print these PDF pages</th><th>Sheets</th></tr></thead><tbody><tr><td>${c.count} (numbered ${c.from}–${c.to})</td><td>${c.start}–${c.end}</td><td>${c.sheets}</td></tr></tbody>`;
