@@ -239,12 +239,11 @@ footer{color:var(--muted);font-size:.88rem;margin-top:48px;max-width:70ch}
           <p class="hint under">Black and white turns the whole PDF grey, so the preview shows how coloured text, diagrams and highlights will look on paper.</p>
           <label class="f"><span>My printer flips on</span>
             <select id="flip">
-              <option value="ask">Not sure, tell me each time</option>
-              <option value="long">Long edge</option>
+              <option value="long" selected>Long edge (most printers)</option>
               <option value="short">Short edge</option>
             </select>
           </label>
-          <p class="hint under" id="flipHint">Pick the two-sided setting you leave your printer on. Pustika turns the back pages to match, so you never have to change it between layouts.</p>
+          <p class="hint under" id="flipHint">Pick your printer’s two-sided setting (usually Long edge). Pustika outputs upright sheets with every layout and back page pre-rotated to match, so you never have to change your printer’s flip or orientation settings.</p>
         </div>
       </div>
  
@@ -772,9 +771,11 @@ async function renderPdf(srcDoc, info, trims, plan, sessions, onProgress) {
   const markColor = rgb(0.55, 0.58, 0.63), ruleColor = rgb(0.8, 0.82, 0.86);
   const labelFont = plan.pages.some(pg => (pg.notes || []).some(n => n.label)) ? await out.embedFont(StandardFonts.HelveticaBold) : null;
   const greyRef = plan.bw ? out.context.register(out.context.obj({ Type: 'ExtGState', BM: 'Saturation' })) : null;
+  const P = PDFLib;
   for (const pg of plan.pages) {
-    const page = out.addPage([pg.w, pg.h]);
-    if (pg.turn) page.setRotation(degrees(180));
+    const tf = sheetTransform(pg);
+    const page = out.addPage([tf.w, tf.h]);
+    if (tf.ctm) page.pushOperators(P.pushGraphicsState(), P.concatTransformationMatrix(...tf.ctm));
     for (const c of pg.cells) {
       if (c.slot.t === 'src') drawEmbedded(page, emb[c.slot.i], info[c.slot.i].rot, c, c.align);
       else if (c.slot.t === 'recall') drawEmbedded(page, recallEmb.get(c.slot.s), 0, c, c.align);
@@ -785,6 +786,7 @@ async function renderPdf(srcDoc, info, trims, plan, sessions, onProgress) {
       if (n.style) { drawNoteArea(page, n, labelFont); continue; }
       for (let y = n.y + n.h - 2; y > n.y; y -= 7 * MM) page.drawLine({ start: { x: n.x, y }, end: { x: n.x + n.w, y }, thickness: 0.5, color: ruleColor });
     }
+    if (tf.ctm) page.pushOperators(P.popGraphicsState());
     if (greyRef) makeGrey(out, page, greyRef);
   }
   return out.save();
@@ -812,40 +814,54 @@ function drawNoteArea(page, n, labelFont) {
   }
 }
  
-// Which edge a sheet must flip on for its back to read the right way up: upright sheets turn like a book
-// page (long edge), sideways sheets like a booklet spread (short edge).
+// Every output PDF page is emitted in physical Portrait [PW, PH] with /Rotate 0 so no printer driver
+// auto-rotates pages or disagrees about long-edge vs short-edge binding.
+// Landscape and back-side rotations are baked directly into the PDF content stream via a CTM.
+function sheetTransform(pg) {
+  const land = pg.w > pg.h;
+  const PW = Math.min(pg.w, pg.h), PH = Math.max(pg.w, pg.h);
+  if (!land) {
+    return pg.turn
+      ? { w: PW, h: PH, ctm: [-1, 0, 0, -1, PW, PH] } // 180° turn on portrait sheet
+      : { w: PW, h: PH, ctm: null };                   // 0° upright
+  }
+  return pg.turn
+    ? { w: PW, h: PH, ctm: [0, -1, 1, 0, 0, PH] }     // 90° CW (270° CCW) onto portrait sheet
+    : { w: PW, h: PH, ctm: [0, 1, -1, 0, PW, 0] };    // 90° CCW onto portrait sheet
+}
+
+// Which physical paper edge a logical sheet naturally flips on when unrotated: upright sheets flip
+// on the long edge, sideways (landscape) sheets flip on the short edge.
 const neededEdge = pg => pg.w > pg.h ? 'short' : 'long';
- 
-// When the printer is left on the other edge, its backs come out upside down, so those backs are
-// turned 180 degrees in the PDF. Flipping on one edge plus a half turn is the same as flipping on the other.
+
+// Marks back pages whose natural flip edge differs from the printer's setting so sheetTransform()
+// bakes a 180° turn directly into the content stream (never relying on PDF /Rotate metadata).
 function markTurns(plan, flip) {
-  plan.pages.forEach((pg, k) => { pg.turn = !plan.singleSided && k % 2 === 1 && (flip === 'long' || flip === 'short') && flip !== neededEdge(pg); });
-  plan.flip = (flip === 'long' || flip === 'short') && !plan.singleSided ? flip : null;
+  const f = flip === 'short' ? 'short' : 'long';
+  plan.pages.forEach((pg, k) => { pg.turn = !plan.singleSided && k % 2 === 1 && f !== neededEdge(pg); });
+  plan.flip = plan.singleSided ? null : f;
   return plan;
 }
- 
+
 function flipEdge(plan) {
-  if (plan.flip) return plan.flip;
-  const p0 = plan.pages[0] || { w: 2, h: 1 };
-  return plan.layout.kind === 'cards' ? 'long' : neededEdge(p0);
+  return plan.flip || 'long';
 }
- 
+
 function printAdvice(plan) {
   const L = plan.layout, p0 = plan.pages[0] || { w: 2, h: 1 };
   const land = p0.w > p0.h;
   const flip = `flip on ${flipEdge(plan)} edge`;
-  const yours = plan.flip ? ', your printer\u2019s usual setting' : '';
-  const turned = plan.pages.some(pg => pg.turn) ? ' Back pages are turned to match, so they look upside down on screen.' : '';
+  const preRotated = plan.pages.some(pg => pg.w > pg.h || pg.turn);
+  const turned = preRotated ? ' Pages are pre-rotated onto upright sheets for your printer, so they may look sideways or upside down on screen.' : '';
   if (L.kind === 'cards') return plan.singleSided
     ? ['Print <b>single-sided</b>: none of these cards has a back.', 'Cut along the lines.']
-    : [`Print double-sided with <b>${flip}</b>${yours}.${turned}`, 'Cut along the lines on the front side. Print one sheet first and hold it up to a light to check the backs line up.'];
-  const lines = [`Print double-sided with <b>${flip}</b>${yours}.${turned}`];
+    : [`Print double-sided in <b>Portrait</b> with <b>${flip}</b>.${turned}`, 'Cut along the lines on the front side. Print one sheet first and hold it up to a light to check the backs line up.'];
+  const lines = [`Print double-sided in <b>Portrait</b> with <b>${flip}</b>.${turned}`];
   if (L.kind === 'pocket') lines.push('Cut the stack across the middle mark. Put the bottom pile under the top pile, fold the whole pile in half along the marks, and staple at the fold.');
   else if (L.kind === 'booklet') lines.push('Keep each session\'s sheets together, fold them in half along the marks, and staple at the fold.');
   else if (L.kind === 'cutstack') lines.push(land
     ? 'Cut the stack in half at the marks. Put the right-hand pile under the left-hand pile.'
     : 'Cut the stack in half at the marks. Put the bottom pile under the top pile.');
-  else if (L.kind === 'nup' && L.n === 1) lines.push('Landscape pages, if any, are turned automatically by most printers.');
   if (plan.sessions.length > 1) lines.push('Each session starts on a fresh sheet, so you can print one session at a time using the page numbers in the table.');
   return lines;
 }
@@ -1899,10 +1915,10 @@ async function generate() {
     Object.assign(S, { outBytes: bytes, outDoc: null, outName: `${S.name}-${o.layout}`, resultKey: JSON.stringify(o) + '#' + S.builtKey });
     const edge = flipEdge(plan);
     $('printTip').textContent = (plan.singleSided
-      ? 'In the print dialog, turn two-sided printing off, keep the same paper size, and choose actual size (100%).'
-      : `In the print dialog, turn on two-sided printing with flip on ${edge} edge, keep the same paper size, and choose actual size (100%).`)
+      ? 'In the print dialog, turn two-sided printing off, keep Portrait orientation and the same paper size, and choose actual size (100%).'
+      : `In the print dialog, turn on two-sided printing with flip on ${edge} edge, keep Portrait orientation and the same paper size, and choose actual size (100%).`)
       + (plan.bw ? ' Also set Colour to Black and white, so the printer uses only black ink.' : '')
-      + (plan.pages.some(pg => pg.turn) ? ' Back pages look upside down on screen because they\u2019re turned for your printer; they print the right way up.' : '');
+      + (plan.pages.some(pg => pg.w > pg.h || pg.turn) ? ' Pages look sideways or upside down on screen because they\u2019re pre-rotated onto upright sheets for your printer; they print the right way up.' : '');
     if (o.layout === 'cards') {
       const c = plan.sessions[0];
       $('sessTable').innerHTML = `<thead><tr><th>Cards</th><th>Print these PDF pages</th><th>Sheets</th></tr></thead><tbody><tr><td>${c.count} (numbered ${c.from}–${c.to})</td><td>${c.start}–${c.end}</td><td>${c.sheets}</td></tr></tbody>`;
