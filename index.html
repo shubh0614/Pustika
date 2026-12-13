@@ -8,424 +8,982 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root{
-  --bg:#F3F5F7; --sheet:#FFFFFF; --ink:#16213A; --muted:#566074; --line:#D5DAE1;
-  --accent:#0B6E8A; --accent-soft:#E1EFF3; --mark:#C4185C; --cell:#EEF2F5;
-  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --display:"Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --deva:"Tiro Devanagari Hindi", "Noto Serif Devanagari", "Nirmala UI", serif;
-  --label:12rem;
+/* Curated Themes: Quiet Luxury (default), Lush Forest, Blue Eclipse, Gothic Noir */
+:root, :root[data-theme="luxury"]{
+  --bg:#FDFBF7;
+  --panel:#FAF4EA;
+  --surface:#F7E6CA;
+  --surface-hover:#EED8B4;
+  --canvas:#F2E5CF;
+  --sheet:#FFFFFF;
+  --ink:#2C251F;
+  --ink-2:#54493F;
+  --muted:#85776B;
+  --line:#E6D8C3;
+  --line-strong:#AD9C8E;
+  --accent:#9A7668;
+  --accent-soft:rgba(217,187,176,.32);
+  --mark:#B56553;
+  --cell:#FAF3E6;
+  --btn-bg:#2C251F;
+  --btn-bg-hover:#453A31;
+  --btn-ink:#F7E6CA;
+  --paper-shadow:0 1px 2px rgba(44,37,31,.06), 0 12px 32px -8px rgba(44,37,31,.14), 0 24px 60px -20px rgba(44,37,31,.1);
+  --body:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --deva:"Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme:light;
   box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#11161F; --sheet:#1A212D; --ink:#E6EAF1; --muted:#9AA4B5; --line:#303A4B;
-    --accent:#5BBAD5; --accent-soft:#1B3240; --mark:#F06292; --cell:#232C3A;
-    color-scheme:dark;
-  }
+:root[data-theme="forest"]{
+  --bg:#FFFFFF;
+  --panel:#F6FBF7;
+  --surface:#E3F7E8;
+  --surface-hover:#CFFFDC;
+  --canvas:#E9F5EC;
+  --sheet:#FFFFFF;
+  --ink:#253D2C;
+  --ink-2:#2E5239;
+  --muted:#587862;
+  --line:#CFE5D5;
+  --line-strong:#68BA7F;
+  --accent:#2E6F40;
+  --accent-soft:rgba(104,186,127,.18);
+  --mark:#2E6F40;
+  --cell:#EFF9F2;
+  --btn-bg:#253D2C;
+  --btn-bg-hover:#2E6F40;
+  --btn-ink:#CFFFDC;
+  --paper-shadow:0 1px 2px rgba(37,61,44,.07), 0 12px 32px -8px rgba(37,61,44,.14);
+  color-scheme:light;
+}
+:root[data-theme="eclipse"]{
+  --bg:#151447;
+  --panel:#1C1B50;
+  --surface:#272757;
+  --surface-hover:#34346B;
+  --canvas:#0F0E47;
+  --sheet:#202056;
+  --ink:#F3F3FB;
+  --ink-2:#D0D0E6;
+  --muted:#8686AC;
+  --line:#313166;
+  --line-strong:#505081;
+  --accent:#8686AC;
+  --accent-soft:rgba(134,134,172,.18);
+  --mark:#B4B4DC;
+  --cell:#2A2A60;
+  --btn-bg:#505081;
+  --btn-bg-hover:#6868A1;
+  --btn-ink:#FFFFFF;
+  --paper-shadow:0 2px 6px rgba(5,5,25,.5), 0 18px 44px -10px rgba(5,5,25,.75);
+  color-scheme:dark;
+}
+:root[data-theme="noir"]{
+  --bg:#121010;
+  --panel:#191616;
+  --surface:#262121;
+  --surface-hover:#342D2D;
+  --canvas:#070606;
+  --sheet:#1F1B1B;
+  --ink:#EBE9E9;
+  --ink-2:#D1D0D0;
+  --muted:#988686;
+  --line:#2E2727;
+  --line-strong:#5C4E4E;
+  --accent:#988686;
+  --accent-soft:rgba(152,134,134,.18);
+  --mark:#D1D0D0;
+  --cell:#2A2424;
+  --btn-bg:#D1D0D0;
+  --btn-bg-hover:#FFFFFF;
+  --btn-ink:#000000;
+  --paper-shadow:0 2px 6px rgba(0,0,0,.6), 0 18px 44px -10px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+:root[data-theme="kyoto"]{
+  --bg:#FAF9F5;
+  --panel:#F7F5EE;
+  --surface:#E6ECE1;
+  --surface-hover:#DCE5D5;
+  --canvas:#ECEEE6;
+  --sheet:#FFFFFF;
+  --ink:#243328;
+  --ink-2:#3C5041;
+  --muted:#6B7C6F;
+  --line:#DCE2D6;
+  --line-strong:#B6C4AE;
+  --accent:#2F4234;
+  --accent-soft:rgba(47,66,52,.10);
+  --mark:#C85A32;
+  --cell:#F2F5EE;
+  --btn-bg:#2F4234;
+  --btn-bg-hover:#3D5644;
+  --btn-ink:#F7F5EE;
+  --paper-shadow:0 1px 2px rgba(36,51,40,.06), 0 12px 32px -8px rgba(36,51,40,.13);
+  color-scheme:light;
+}
+:root[data-theme="oxford"]{
+  --bg:#FCF9F2;
+  --panel:#FBF8F1;
+  --surface:#F2EBD9;
+  --surface-hover:#E8DEC6;
+  --canvas:#EFE8D8;
+  --sheet:#FFFFFF;
+  --ink:#231A17;
+  --ink-2:#4B3A34;
+  --muted:#7E6B62;
+  --line:#E3D8C5;
+  --line-strong:#C8B79E;
+  --accent:#7A1F2B;
+  --accent-soft:rgba(122,31,43,.09);
+  --mark:#7A1F2B;
+  --cell:#F7F2E7;
+  --btn-bg:#7A1F2B;
+  --btn-bg-hover:#942635;
+  --btn-ink:#FBF8F1;
+  --paper-shadow:0 1px 2px rgba(35,26,23,.07), 0 12px 32px -8px rgba(35,26,23,.14);
+  color-scheme:light;
+}
+:root[data-theme="terracotta"]{
+  --bg:#FDF9F4;
+  --panel:#FBF6F0;
+  --surface:#F3E7DC;
+  --surface-hover:#EAD8C8;
+  --canvas:#EFE3D6;
+  --sheet:#FFFFFF;
+  --ink:#24211E;
+  --ink-2:#4E463F;
+  --muted:#80746A;
+  --line:#E4D6C8;
+  --line-strong:#CBB8A6;
+  --accent:#C45D3E;
+  --accent-soft:rgba(196,93,62,.11);
+  --mark:#C45D3E;
+  --cell:#F7EFE7;
+  --btn-bg:#24211E;
+  --btn-bg-hover:#3D3732;
+  --btn-ink:#FBF6F0;
+  --paper-shadow:0 1px 2px rgba(36,33,30,.06), 0 12px 32px -8px rgba(36,33,30,.14);
+  color-scheme:light;
+}
+:root[data-theme="blueprint"]{
+  --bg:#0F2034;
+  --panel:#13273F;
+  --surface:#1A3352;
+  --surface-hover:#234268;
+  --canvas:#0B1829;
+  --sheet:#162D47;
+  --ink:#F0F5FA;
+  --ink-2:#C6D8EC;
+  --muted:#7FA0C4;
+  --line:#1F3A5C;
+  --line-strong:#355C8C;
+  --accent:#4A90E2;
+  --accent-soft:rgba(74,144,226,.18);
+  --mark:#7CC4FA;
+  --cell:#1C3757;
+  --btn-bg:#4A90E2;
+  --btn-bg-hover:#62A3EE;
+  --btn-ink:#071322;
+  --paper-shadow:0 2px 8px rgba(3,10,20,.55), 0 18px 44px -10px rgba(3,10,20,.75);
+  color-scheme:dark;
+}
+:root[data-theme="blueprint"] .stage-col{
+  background-image:
+    linear-gradient(rgba(124,196,250,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,196,250,.055) 1px, transparent 1px);
+  background-size:28px 28px;
+}
+:root[data-theme="espresso"]{
+  --bg:#1A1512;
+  --panel:#221C18;
+  --surface:#2E2620;
+  --surface-hover:#3A3028;
+  --canvas:#120E0C;
+  --sheet:#261F1B;
+  --ink:#F4EDE4;
+  --ink-2:#D5C8B8;
+  --muted:#9C8C7A;
+  --line:#332A23;
+  --line-strong:#524336;
+  --accent:#D4A359;
+  --accent-soft:rgba(212,163,89,.16);
+  --mark:#D4A359;
+  --cell:#2F2721;
+  --btn-bg:#D4A359;
+  --btn-bg-hover:#E2B671;
+  --btn-ink:#1A1512;
+  --paper-shadow:0 2px 6px rgba(0,0,0,.6), 0 18px 44px -10px rgba(0,0,0,.8);
+  color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body)}
+html,body{height:100%;margin:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.5 var(--body);letter-spacing:-.008em;overflow:hidden}
 [hidden]{display:none!important}
-.wrap{max-width:1160px;margin:0 auto;padding:36px 24px 64px}
- 
-/* Header */
-.top{margin-bottom:40px;max-width:60ch}
-.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 10px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,5vw,3.3rem);line-height:1;letter-spacing:-.02em;margin:0}
-.brand .deva{font-family:var(--deva);font-size:clamp(1.4rem,3vw,1.9rem);color:var(--accent);line-height:1}
-.top p{margin:0;color:var(--muted)}
- 
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:48px;align-items:start}
-@media (max-width:960px){.grid{grid-template-columns:1fr;gap:32px}}
- 
-/* Steps: a numbered sequence joined by a thin line */
-.step{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:18px;position:relative;padding-bottom:40px}
-.step::before{content:"";position:absolute;left:17px;top:40px;bottom:6px;width:2px;background:var(--line)}
-.step:last-child{padding-bottom:0}
-.step:last-child::before{display:none}
-.num{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:700 1rem/1 var(--display);background:var(--bg)}
-.stepbody{min-width:0;padding-top:3px}
-h2{font-family:var(--display);font-weight:600;font-size:1.35rem;line-height:1.2;margin:0 0 14px}
-h3{font-family:var(--display);font-weight:600;font-size:1.05rem;margin:0 0 10px}
-.hint{color:var(--muted);font-size:.92rem;margin:0}
-.lead{margin:0 0 14px;color:var(--muted);font-size:.95rem}
- 
-/* Files */
-.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;background:var(--sheet);transition:border-color .15s,background .15s}
+
+/* Full-Viewport App Shell */
+.app{display:grid;grid-template-rows:52px minmax(0,1fr);height:100vh;width:100vw;overflow:hidden}
+
+/* Top Studio Toolbar */
+.topbar{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  padding:0 18px;background:var(--bg);border-bottom:1px solid var(--line);z-index:10;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+h1{font:600 1rem/1 var(--display);letter-spacing:-.025em;margin:0}
+.brand .deva{font:400 .98rem/1 var(--deva);color:var(--accent);padding-top:2px}
+.brand-sep{width:1px;height:14px;background:var(--line-strong)}
+.brand-tag{font:400 .75rem/1 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){.brand-tag,.brand-sep{display:none}}
+
+.mode-switch{
+  display:inline-flex;background:var(--surface);border:1px solid var(--line);
+  border-radius:7px;padding:2px;gap:2px;
+}
+.mode-switch button{
+  font:500 .78rem/1 var(--body);color:var(--muted);background:transparent;border:0;
+  padding:6px 12px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:color .14s, background .14s, box-shadow .14s;
+}
+.mode-switch button:hover{color:var(--ink)}
+.mode-switch button[aria-pressed="true"]{
+  background:var(--bg);color:var(--ink);
+  box-shadow:0 1px 2px rgba(0,0,0,.08);
+}
+
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.local-tag{font:400 .72rem/1 var(--mono);color:var(--muted);margin-right:4px}
+@media (max-width:700px){.local-tag{display:none}}
+.icon-btn{
+  font:500 .76rem/1 var(--body);color:var(--ink-2);background:transparent;
+  border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:border-color .14s, background .14s, color .14s;
+}
+.icon-btn:hover{border-color:var(--line-strong);background:var(--surface);color:var(--ink)}
+.icon-btn svg{width:14px;height:14px}
+
+/* Studio Theme Picker Popover */
+.theme-menu{position:relative}
+.theme-trigger{
+  font:500 .76rem/1 var(--body);color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;transition:border-color .14s, background .14s;
+}
+.theme-trigger:hover{border-color:var(--line-strong);background:var(--surface-hover)}
+.theme-dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex-shrink:0}
+.theme-pop{
+  position:absolute;top:calc(100% + 8px);right:0;width:236px;z-index:40;
+  background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;
+  padding:8px;box-shadow:0 16px 40px -10px rgba(0,0,0,.28);
+}
+.theme-group-label{
+  font:600 .64rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:6px 8px 4px;
+}
+.theme-opt{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 8px;border:0;border-radius:6px;background:transparent;
+  color:var(--ink-2);font:500 .78rem/1 var(--body);cursor:pointer;text-align:left;
+  transition:background .12s, color .12s;
+}
+.theme-opt:hover{background:var(--surface);color:var(--ink)}
+.theme-opt[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.theme-dots{display:inline-flex;gap:3px;flex-shrink:0}
+.theme-dots i{width:10px;height:10px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.14)}
+
+/* Split-Pane Workbench */
+.workbench{display:grid;grid-template-columns:390px minmax(0,1fr);min-height:0;height:100%}
+
+/* Left Inspector Rail */
+.inspector{
+  background:var(--panel);border-right:1px solid var(--line);
+  overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;
+}
+.inspector::-webkit-scrollbar{width:6px}
+.inspector::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec-title{
+  display:flex;align-items:center;justify-content:space-between;
+  font:600 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 12px;
+}
+
+/* Compact Dropzone */
+.drop{
+  display:flex;align-items:center;gap:12px;
+  border:1px dashed var(--line-strong);border-radius:8px;
+  padding:14px;cursor:pointer;background:var(--bg);
+  transition:border-color .14s, background .14s;
+}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
-.drop strong{display:block;font-size:1.05rem;margin-bottom:2px}
+.drop-icon{
+  width:34px;height:34px;border-radius:7px;background:var(--surface);
+  border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;flex-shrink:0;
+}
+.drop-icon svg{width:16px;height:16px}
+.drop-copy{min-width:0;text-align:left}
+.drop strong{display:block;font-size:.84rem;font-weight:600;color:var(--ink)}
+.drop .hint{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
-.fileinfo{margin-top:14px;font-size:.95rem}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.fileinfo{margin-top:10px;font-size:.82rem}
 .fileinfo p{margin:0 0 6px}
-.fileinfo .warn{color:var(--mark)}
-.srclist{list-style:none;margin:0 0 8px;padding:0;font-size:.9rem;max-height:220px;overflow-y:auto}
-.srclist li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
-.srclist li span:first-child{flex:1 1 50%;min-width:0;overflow-wrap:anywhere}
-.srclist li span:last-child{flex:0 1 auto;color:var(--muted);text-align:right}
-.fileactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fileinfo .warn{color:var(--accent);background:var(--accent-soft);border-left:2px solid var(--accent);padding:6px 10px;border-radius:0 4px 4px 0;font-size:.78rem}
+.srclist{list-style:none;margin:0 0 8px;padding:0;max-height:140px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.srclist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:.78rem}
+.srclist li:last-child{border-bottom:0}
+.srclist li span:first-child{flex:1 1 60%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.srclist li span:last-child{color:var(--muted);font-family:var(--mono);font-size:.72rem;white-space:nowrap}
+.fileactions{display:flex;gap:6px;margin-top:8px}
 #addLabel{position:relative;overflow:hidden}
 #addLabel input{position:absolute;opacity:0;width:1px;height:1px}
-#addLabel:focus-within{outline:3px solid var(--accent);outline-offset:2px}
- 
-/* Layout picker */
-.layouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);cursor:pointer;text-align:center;font-size:.88rem;line-height:1.25;color:var(--ink)}
-.tile input{position:absolute;opacity:0}
-.tile svg{width:56px;height:40px;color:var(--muted)}
-.tile:hover{border-color:var(--accent)}
-.tile:has(input:checked){border:2px solid var(--accent);padding:11px 5px 9px;background:var(--accent-soft);font-weight:700}
-.tile:has(input:checked) svg{color:var(--accent)}
-.tile:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
-.layoutdesc{margin:14px 0 0;font-size:.95rem;color:var(--muted);min-height:1.5em}
-.layoutdesc b{color:var(--ink)}
- 
-/* Settings: label column and control column line up across every group */
-.group{padding:18px 0;border-top:1px solid var(--line)}
-/* The first visible group sits right under the step heading, so it gets no divider. */
-.stepbody > h2 + .group:not([hidden]),
-.stepbody > h2 + .group[hidden] + .group:not([hidden]),
-.stepbody > h2 + .group[hidden] + .group[hidden] + .group:not([hidden]){border-top:0;padding-top:0}
-.fields{display:grid;gap:12px}
-label.f{display:grid;grid-template-columns:var(--label) minmax(0,1fr);align-items:center;column-gap:16px;font-size:.95rem}
-label.f > :last-child{justify-self:start;max-width:100%}
-.ctl{display:flex;align-items:center;gap:10px}
-.under{margin-left:calc(var(--label) + 16px);margin-top:-4px}
-label.c{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:start;font-size:.97rem;cursor:pointer}
-label.c > input[type=checkbox]{margin:3px 0 0;width:18px;height:18px;accent-color:var(--accent)}
-label.c .hint{display:block;margin-top:2px}
-label.c input[type=number]{width:64px;padding:2px 6px;margin:0 4px}
-@media (max-width:640px){
-  label.f{grid-template-columns:1fr;row-gap:6px}
-  .under{margin-left:0}
+
+/* Layout Grid inside Inspector */
+.layouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile{
+  position:relative;display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+  background:var(--bg);cursor:pointer;text-align:left;
+  font-size:.8rem;font-weight:500;line-height:1.2;color:var(--ink-2);
+  transition:border-color .12s, background .12s, color .12s;
 }
-input[type=text],input[type=number],select{font:inherit;font-size:.95rem;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
-input[type=text]{width:min(300px,100%)}
-input[type=number]{width:90px}
-select{max-width:100%}
-input[type=range]{accent-color:var(--accent);width:180px}
-output{font-variant-numeric:tabular-nums;min-width:3ch;color:var(--muted)}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-details.group summary{cursor:pointer;font:600 1.05rem var(--display);list-style:none;display:flex;align-items:center;gap:8px}
+.tile input{position:absolute;opacity:0}
+.tile svg{width:32px;height:24px;color:var(--muted);flex-shrink:0;transition:color .12s}
+.tile:hover{border-color:var(--line-strong);background:var(--surface);color:var(--ink)}
+.tile:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
+.tile:has(input:checked) svg{color:var(--accent)}
+.tile:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.layoutdesc{margin:10px 0 0;font-size:.77rem;color:var(--muted);line-height:1.45}
+.layoutdesc b{color:var(--ink);font-weight:600}
+
+/* Segmented Pill Controls */
+.seg-row{display:flex;flex-direction:column;gap:5px}
+.seg-label{font-size:.78rem;font-weight:500;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center}
+.seg{
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px;
+}
+.seg.seg-grid{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+.seg button{
+  font:500 .78rem/1 var(--body);color:var(--muted);background:transparent;border:0;
+  padding:7px 8px;border-radius:5px;cursor:pointer;transition:all .14s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{
+  background:var(--bg);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 2px rgba(0,0,0,.09);
+}
+.sr-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Inspector Fields */
+.fields{display:grid;gap:11px}
+.group{padding:14px 0;border-top:1px solid var(--line)}
+.group:first-child{padding-top:0;border-top:0}
+.group:last-child{padding-bottom:0}
+.group h3{font:600 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.hint{color:var(--muted);font-size:.76rem;line-height:1.45;margin:0}
+.lead{margin:0 0 10px;color:var(--muted);font-size:.78rem}
+label.f{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:.8rem;font-weight:500;color:var(--ink-2)}
+label.f.stack{grid-template-columns:1fr;gap:5px}
+label.f > :last-child{justify-self:end;max-width:100%}
+label.f.stack > :last-child{justify-self:stretch;width:100%}
+.ctl{display:flex;align-items:center;gap:8px}
+.under{margin-top:-5px}
+
+/* Crisp Checkboxes */
+label.c{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:9px;align-items:start;font-size:.8rem;font-weight:500;color:var(--ink);cursor:pointer}
+label.c > input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;width:15px;height:15px;margin:2px 0 0;border-radius:3.5px;
+  background:var(--bg);border:1.5px solid var(--line-strong);position:relative;cursor:pointer;flex-shrink:0;
+  transition:background .12s, border-color .12s;
+}
+label.c > input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+label.c > input[type=checkbox]:checked::after{
+  content:"";position:absolute;left:3.8px;top:1px;width:4.5px;height:8px;
+  border:solid var(--bg);border-width:0 1.6px 1.6px 0;transform:rotate(42deg);
+}
+label.c .hint{display:block;margin-top:2px;font-weight:400}
+label.c input[type=number]{width:54px;padding:2px 6px;margin:0 4px;text-align:center}
+
+input[type=text],input[type=number],select{
+  font:inherit;font-size:.8rem;font-weight:500;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;padding:6px 9px;min-width:0;
+  transition:border-color .12s;
+}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--ink)}
+input[type=number]{width:68px;font-family:var(--mono);font-size:.78rem;text-align:right}
+select{
+  padding-right:28px;cursor:pointer;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;background-size:12px;
+}
+input[type=range]{accent-color:var(--ink);width:120px;cursor:pointer}
+output{font:500 .74rem/1 var(--mono);color:var(--ink-2);min-width:3.5ch;text-align:right}
+
+/* Accordion inside Inspector */
+details.group{margin-top:0;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);overflow:hidden}
+details.group summary{
+  cursor:pointer;font:600 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-2);list-style:none;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;
+}
 details.group summary::-webkit-details-marker{display:none}
-details.group summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
-details.group[open] summary::before{transform:rotate(45deg)}
-details.group[open] summary{margin-bottom:14px}
- 
-/* Flash card guide */
-.cardtypes{display:grid;gap:0;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
-.cardtypes > div{display:grid;grid-template-columns:8.5rem minmax(0,1fr) minmax(0,1fr);gap:14px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
+details.group summary::after{content:"+";font-size:.95rem;color:var(--muted)}
+details.group[open] summary{border-bottom:1px solid var(--line)}
+details.group[open] summary::after{content:"−"}
+details.group > .fields{padding:12px}
+
+/* Flash Card Guide */
+.cardtypes{display:grid;gap:0;margin:0 0 10px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.cardtypes > div{display:grid;grid-template-columns:1fr;gap:4px;padding:9px 10px;border-top:1px solid var(--line)}
 .cardtypes > div:first-child{border-top:0}
-.cardtypes dt{font-weight:700;font-size:.93rem}
+.cardtypes dt{font-weight:600;font-size:.76rem;color:var(--ink)}
 .cardtypes dd{margin:0;display:contents}
-.cardtypes pre{margin:0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--cell);border-radius:6px;padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere}
-.cardtypes .res{font-size:.9rem;color:var(--muted)}
-@media (max-width:640px){.cardtypes > div{grid-template-columns:1fr;gap:6px}}
-.cardfoot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
- 
+.cardtypes pre{margin:0;font:11px/1.4 var(--mono);background:var(--surface);border-radius:4px;padding:5px 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cardtypes .res{font-size:.73rem;color:var(--muted)}
+.cardfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+
 /* Buttons */
-button,.btn{font:inherit;font-weight:700;border-radius:10px;padding:10px 16px;border:2px solid var(--accent);cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3;text-align:center}
-.primary{background:var(--accent);color:var(--sheet)}
-.primary:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:transparent;color:var(--accent)}
-.small{padding:6px 12px;font-size:.9rem;border-width:1.5px}
- 
-/* Preview column */
-.side{position:sticky;top:calc(20px + env(safe-area-inset-top,0px))}
-@media (max-width:960px){.side{position:static}}
-.card{background:var(--sheet);border:1px solid var(--line);border-radius:14px}
-.card > section{padding:20px 22px;border-top:1px solid var(--line)}
-.card > section:first-child{border-top:0}
-.sidehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.sidehead h2{margin:0}
-.sidehead span{color:var(--muted);font-size:.88rem}
-.diagram svg{width:100%;height:auto;display:block}
-.diagram .cap{display:flex;justify-content:space-around;color:var(--muted);font-size:.85rem;margin-top:4px}
-.summary{font-size:.95rem;margin:12px 0 0}
-.howto{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:.93rem;margin-top:12px}
-.howto p{margin:0 0 6px}.howto p:last-child{margin:0}
-#go{width:100%;font-size:1.05rem;padding:14px}
-.status{font-size:.93rem;margin:10px 0 0;min-height:1.4em}
-.status.err{color:var(--mark);font-weight:700}
-.result h2{margin-bottom:12px}
-.result .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.result .btns #printAll{grid-column:1 / -1}
-.result .btns > *{width:100%;padding:10px 12px;font-size:.98rem}
-#printTip{margin-bottom:14px}
-.thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-.thumbs figure{margin:0}
-.thumbs canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;display:block}
-.thumbs figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:3px}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th,td{text-align:left;padding:6px 5px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{color:var(--muted);font-weight:400}
-td.act{white-space:nowrap;text-align:right}
-td.act button{padding:3px 9px;font-size:.82rem;border-width:1.5px;margin:2px 0 2px 4px}
-.tablewrap{overflow-x:auto;max-height:340px;overflow-y:auto}
-footer{color:var(--muted);font-size:.88rem;margin-top:48px;max-width:70ch}
-@media (max-width:640px){
-  .wrap{padding:24px 16px 48px}
-  .top{margin-bottom:28px}
-  .step{grid-template-columns:28px minmax(0,1fr);column-gap:12px;padding-bottom:32px}
-  .step::before{left:13px;top:34px}
-  .num{width:28px;height:28px;font-size:.9rem}
-  .stepbody{padding-top:1px}
-  h2{font-size:1.2rem}
-  .layouts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .tile{font-size:.8rem;padding:10px 4px 8px}
-  .tile:has(input:checked){padding:9px 3px 7px}
-  .tile svg{width:46px;height:33px}
-  .card > section{padding:16px}
+button,.btn{
+  font:inherit;font-size:.82rem;font-weight:600;border-radius:7px;padding:8px 14px;
+  border:1px solid transparent;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.2;
+  transition:background .14s, border-color .14s, color .14s, transform .1s;
+}
+.primary{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}
+.primary:hover:not(:disabled){background:var(--btn-bg-hover);border-color:var(--btn-bg-hover)}
+.primary:active:not(:disabled){transform:scale(.99)}
+.primary:disabled{opacity:.35;cursor:not-allowed}
+.secondary{background:var(--bg);color:var(--ink);border-color:var(--line-strong)}
+.secondary:hover{border-color:var(--ink);background:var(--surface)}
+.small{padding:5px 10px;font-size:.76rem;border-radius:6px}
+
+/* RIGHT HERO STAGE */
+.stage-col{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  background:var(--canvas);min-width:0;min-height:0;position:relative;overflow:hidden;
+}
+
+/* Canvas Sub-bar */
+.canvas-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 22px;border-bottom:1px solid var(--line);background:var(--bg);
+}
+.pager{display:inline-flex;align-items:center;gap:6px}
+.pager button{
+  width:28px;height:28px;padding:0;border-radius:6px;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:.85rem;
+}
+.pager button:hover:not(:disabled){border-color:var(--ink)}
+.pager button:disabled{opacity:.35;cursor:not-allowed}
+.pager-label{font:500 .76rem/1 var(--mono);color:var(--ink);min-width:104px;text-align:center}
+.spec-pills{display:flex;align-items:center;gap:14px;font:500 .74rem/1 var(--mono);color:var(--muted)}
+.spec-pills strong{color:var(--ink);font-weight:500}
+
+/* Drafting Table Viewport */
+.canvas-body{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 36px;overflow:auto;min-height:0;position:relative;
+}
+.diagram{width:100%;max-width:780px;display:flex;flex-direction:column;align-items:center}
+.diagram svg{width:100%;height:auto;max-height:54vh;display:block;filter:drop-shadow(0 12px 28px rgba(0,0,0,.13))}
+.diagram .cap{
+  width:100%;display:flex;justify-content:space-around;
+  color:var(--muted);font:500 .72rem/1 var(--mono);
+  text-transform:uppercase;letter-spacing:.09em;margin-top:14px;
+}
+
+/* Interactive 3D Physical Paper & Hinged Booklet Stage */
+.stage3d-wrap{
+  width:100%;max-width:680px;display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.stage3d-scene{
+  width:100%;height:min(54vh, 440px);
+  display:flex;align-items:center;justify-content:center;
+  perspective:1500px;cursor:grab;user-select:none;touch-action:none;
+  position:relative;
+}
+.stage3d-scene.dragging{cursor:grabbing}
+.stage3d-floor{
+  position:absolute;width:62%;height:48px;bottom:8px;border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.22) 0%, rgba(0,0,0,.06) 52%, transparent 75%);
+  filter:blur(10px);pointer-events:none;transition:transform .25s ease, opacity .25s ease;
+}
+:root[data-theme="eclipse"] .stage3d-floor,
+:root[data-theme="noir"] .stage3d-floor,
+:root[data-theme="blueprint"] .stage3d-floor,
+:root[data-theme="espresso"] .stage3d-floor{
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 55%, transparent 75%);
+}
+.stage3d-rig{
+  position:relative;transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.stage3d-rig.dragging{transition:none}
+
+/* Single 3D Sheet */
+.sheet3d{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+}
+.sheet3d-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:3px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.1), 0 0 0 1px rgba(0,0,0,.06);
+}
+.sheet3d-face svg{width:100%;height:100%;display:block}
+.sheet3d-back{transform:rotateY(180deg)}
+.sheet3d.axis-x .sheet3d-back{transform:rotateX(180deg)}
+
+/* Active Printer Flip-Edge Indicator */
+.flip-edge-bar{
+  position:absolute;pointer-events:none;z-index:4;
+  display:flex;align-items:center;justify-content:center;
+  transform:translateZ(3px);
+}
+.flip-edge-bar.edge-top{left:0;right:0;top:-3px;height:6px;border-top:2.5px dashed var(--accent)}
+.flip-edge-bar.edge-left{top:0;bottom:0;left:-3px;width:6px;border-left:2.5px dashed var(--accent)}
+.flip-edge-pill{
+  font:600 .62rem/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  background:var(--accent);color:#fff;padding:3px 7px;border-radius:999px;
+  white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.flip-edge-bar.edge-top .flip-edge-pill{transform:translateY(-13px)}
+.flip-edge-bar.edge-left .flip-edge-pill{transform:translateX(-15px) rotate(-90deg)}
+
+/* 3D Hinged Booklet (Two real 3D leaves meeting at the spine) */
+.book3d{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+}
+.leaf3d{
+  position:absolute;top:0;width:50%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .45s cubic-bezier(.22,1,.36,1);
+}
+.leaf3d.instant{transition:none}
+.leaf3d-left{left:0;transform-origin:right center}
+.leaf3d-right{left:50%;transform-origin:left center}
+.leaf3d-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,.06);
+}
+.leaf3d-face svg{width:100%;height:100%;display:block}
+.leaf3d-back{transform:rotateY(180deg)}
+/* Realistic spine gutter shadow */
+.leaf3d-left .leaf3d-front::after,
+.leaf3d-right .leaf3d-back::after{
+  content:"";position:absolute;top:0;bottom:0;right:0;width:24px;pointer-events:none;
+  background:linear-gradient(to left, rgba(0,0,0,var(--crease, .12)), transparent);
+}
+.leaf3d-right .leaf3d-front::after,
+.leaf3d-left .leaf3d-back::after{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:24px;pointer-events:none;
+  background:linear-gradient(to right, rgba(0,0,0,var(--crease, .12)), transparent);
+}
+
+/* Floating 3D Control Pill */
+.stage3d-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:7px 12px;box-shadow:0 4px 16px rgba(0,0,0,.06);
+}
+.stage3d-bar .sep{width:1px;height:16px;background:var(--line)}
+.stage3d-tag{font:500 .72rem/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stage3d-tag b{color:var(--ink)}
+.fold-ctl{display:inline-flex;align-items:center;gap:8px;font:500 .74rem/1 var(--mono);color:var(--ink-2)}
+.fold-ctl input[type=range]{width:92px}
+.stage3d-hint{font:400 .72rem/1 var(--mono);color:var(--muted)}
+
+/* Output Proof Drawer (slides above dock when Ready to Print) */
+.result{
+  background:var(--bg);border-top:1px solid var(--line);
+  padding:16px 22px;max-height:36vh;overflow-y:auto;
+}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.result-head h2{font:600 .9rem/1 var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.result-head h2::before{content:"";width:7px;height:7px;border-radius:50%;background:#16A34A}
+.result .btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#printTip{margin:0 0 12px;font-size:.78rem;color:var(--muted)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:12px}
+.thumbs figure{margin:0;background:var(--canvas);padding:8px;border-radius:6px;border:1px solid var(--line)}
+.thumbs canvas{width:100%;height:auto;background:#fff;display:block;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.thumbs figcaption{font:500 .68rem/1 var(--mono);color:var(--muted);text-align:center;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font:500 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+td{font-family:var(--mono);font-size:.74rem}
+td.act{white-space:nowrap;text-align:right;font-family:var(--body)}
+td.act button{padding:3px 9px;font-size:.74rem;margin-left:4px}
+.tablewrap{overflow-x:auto}
+
+/* Bottom Action Dock */
+.dock{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:12px 22px;background:var(--bg);border-top:1px solid var(--line);
+}
+.dock-info{min-width:0;flex:1}
+.summary{font-size:.78rem;font-weight:500;color:var(--ink);margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.howto{font-size:.75rem;color:var(--muted);margin:0}
+.howto p{display:inline;margin:0}
+.howto p + p::before{content:" · ";color:var(--line-strong)}
+.howto b{color:var(--ink-2);font-weight:600}
+.dock-cta{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.status{font:400 .74rem/1.3 var(--mono);color:var(--muted);margin:0;text-align:right}
+.status.err{color:var(--accent);font-weight:500}
+#go{padding:10px 20px;font-size:.86rem;min-width:128px}
+
+/* Full-Window Drag Overlay */
+.drop-overlay{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:rgba(17,17,17,.55);backdrop-filter:blur(4px);
+  pointer-events:none;opacity:0;transition:opacity .15s;
+}
+.drop-overlay.show{opacity:1}
+.drop-overlay-box{
+  background:var(--bg);color:var(--ink);border:2px dashed var(--accent);
+  border-radius:14px;padding:32px 48px;text-align:center;font-weight:600;font-size:1rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.3);
+}
+
+/* Responsive Mobile Stack */
+@media (max-width:960px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh;overflow:visible}
+  .workbench{grid-template-columns:1fr;height:auto}
+  .inspector{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .stage-col{min-height:520px}
+  .canvas-body{padding:20px 16px}
+  .dock{flex-direction:column;align-items:stretch;gap:10px}
+  .dock-cta{justify-content:space-between}
+  .summary{white-space:normal}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-  <div class="brand"><h1>Pustika</h1><span class="deva" lang="hi">पुस्तिका</span></div>
-  <p>Arrange PDFs, photos of notes and text files for double-sided study printing: booklets, flash cards, pages with room for notes and more. Your files never leave your device.</p>
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-overlay-box">Drop PDFs, photos, or notes anywhere to add</div>
+</div>
+
+<div class="app">
+<header class="topbar">
+  <div class="brand">
+    <h1>Pustika</h1>
+    <span class="deva" lang="hi">पुस्तिका</span>
+    <span class="brand-sep" aria-hidden="true"></span>
+    <span class="brand-tag">Duplex print studio</span>
+  </div>
+
+  <div class="mode-switch" role="group" aria-label="Preview mode">
+    <button type="button" id="view3d" aria-pressed="true">3D Stage</button>
+    <button type="button" id="viewSpread" aria-pressed="false">Flat Spread</button>
+  </div>
+
+  <div class="top-actions">
+    <span class="local-tag">100% local</span>
+    <div class="theme-menu" id="themeMenu">
+      <button type="button" class="theme-trigger" id="themeMenuBtn" aria-expanded="false" aria-controls="themePop">
+        <span class="theme-dot" id="themeCurDot"></span>
+        <span id="themeCurName">Quiet Luxury</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="theme-pop" id="themePop" hidden>
+        <div class="theme-group-label">Light</div>
+        <button type="button" class="theme-opt" data-theme="luxury"><span>Quiet Luxury</span><span class="theme-dots"><i style="background:#F7E6CA"></i><i style="background:#D9BBB0"></i><i style="background:#AD9C8E"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="kyoto"><span>Kyoto Washi</span><span class="theme-dots"><i style="background:#F7F5EE"></i><i style="background:#DCE5D5"></i><i style="background:#2F4234"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="oxford"><span>Oxford Library</span><span class="theme-dots"><i style="background:#FBF8F1"></i><i style="background:#7A1F2B"></i><i style="background:#B88B3B"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="terracotta"><span>Terracotta Atelier</span><span class="theme-dots"><i style="background:#FBF6F0"></i><i style="background:#C45D3E"></i><i style="background:#24211E"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="forest"><span>Lush Forest</span><span class="theme-dots"><i style="background:#CFFFDC"></i><i style="background:#68BA7F"></i><i style="background:#253D2C"></i></span></button>
+        <div class="theme-group-label">Dark</div>
+        <button type="button" class="theme-opt" data-theme="espresso"><span>Espresso &amp; Brass</span><span class="theme-dots"><i style="background:#1A1512"></i><i style="background:#D4A359"></i><i style="background:#F4EDE4"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="blueprint"><span>Blueprint</span><span class="theme-dots"><i style="background:#0B1829"></i><i style="background:#4A90E2"></i><i style="background:#F0F5FA"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="eclipse"><span>Blue Eclipse</span><span class="theme-dots"><i style="background:#0F0E47"></i><i style="background:#505081"></i><i style="background:#8686AC"></i></span></button>
+        <button type="button" class="theme-opt" data-theme="noir"><span>Gothic Noir</span><span class="theme-dots"><i style="background:#000000"></i><i style="background:#5C4E4E"></i><i style="background:#D1D0D0"></i></span></button>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="resetSettings" title="Reset all settings">Reset</button>
+  </div>
 </header>
- 
-<div class="grid">
-<main>
-  <section class="step">
-    <div class="num" aria-hidden="true">1</div>
-    <div class="stepbody">
-      <h2>Add your files</h2>
-      <label class="drop" id="drop">
-        <input type="file" id="file" multiple accept="application/pdf,.pdf,image/*,.heic,.heif,.txt,text/plain,.md,.markdown,text/markdown">
-        <strong>Choose files or drop them here</strong>
-        <span class="hint">PDFs, photos of notes, and text or Markdown files. Several files are combined in name order.</span>
-      </label>
-      <div class="fileinfo" id="fileinfo" hidden></div>
-      <div class="fileactions" id="fileActions" hidden>
-        <label class="btn secondary small" tabindex="0" id="addLabel">Add more files<input type="file" id="fileAdd" multiple accept="application/pdf,.pdf,image/*,.heic,.heif,.txt,text/plain,.md,.markdown,text/markdown"></label>
-        <button type="button" class="secondary small" id="clear">Start over</button>
-      </div>
+
+<div class="workbench">
+<main class="inspector">
+  <section class="sec">
+    <div class="sec-title"><span>01 · Source</span></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple accept="application/pdf,.pdf,image/*,.heic,.heif,.txt,text/plain,.md,.markdown,text/markdown">
+      <span class="drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </span>
+      <span class="drop-copy">
+        <strong>Add PDF, photos, or notes</strong>
+        <span class="hint">Drop anywhere · combines in name order</span>
+      </span>
+    </label>
+    <div class="fileinfo" id="fileinfo" hidden></div>
+    <div class="fileactions" id="fileActions" hidden>
+      <label class="btn secondary small" tabindex="0" id="addLabel">+ Add more<input type="file" id="fileAdd" multiple accept="application/pdf,.pdf,image/*,.heic,.heif,.txt,text/plain,.md,.markdown,text/markdown"></label>
+      <button type="button" class="secondary small" id="clear">Clear</button>
     </div>
   </section>
- 
-  <section class="step">
-    <div class="num" aria-hidden="true">2</div>
-    <div class="stepbody">
-      <h2>Choose a layout</h2>
-      <div class="layouts" id="layouts" role="radiogroup" aria-label="Layout"></div>
-      <p class="layoutdesc" id="layoutDesc"></p>
-    </div>
+
+  <section class="sec">
+    <div class="sec-title"><span>02 · Layout</span></div>
+    <div class="layouts" id="layouts" role="radiogroup" aria-label="Layout"></div>
+    <p class="layoutdesc" id="layoutDesc"></p>
   </section>
- 
-  <section class="step">
-    <div class="num" aria-hidden="true">3</div>
-    <div class="stepbody">
-      <h2>Adjust the settings</h2>
-      <div class="group">
-        <h3>Your printer</h3>
-        <div class="fields">
-          <label class="f"><span>Print in</span>
-            <select id="colour">
-              <option value="colour">Colour</option>
-              <option value="bw">Black and white</option>
-            </select>
-          </label>
-          <p class="hint under">Black and white turns the whole PDF grey, so the preview shows how coloured text, diagrams and highlights will look on paper.</p>
-          <label class="f"><span>My printer flips on</span>
-            <select id="flip">
-              <option value="long" selected>Long edge (most printers)</option>
-              <option value="short">Short edge</option>
-            </select>
-          </label>
-          <p class="hint under" id="flipHint">Pick your printer’s two-sided setting (usually Long edge). Pustika outputs upright sheets with every layout and back page pre-rotated to match, so you never have to change your printer’s flip or orientation settings.</p>
+
+  <section class="sec">
+    <div class="sec-title"><span>03 · Printer</span></div>
+    <div class="fields">
+      <div class="seg-row">
+        <span class="seg-label"><span>Colour mode</span></span>
+        <div class="seg" data-for="colour" role="group" aria-label="Colour mode">
+          <button type="button" data-val="colour" aria-pressed="true">Colour</button>
+          <button type="button" data-val="bw" aria-pressed="false">Black &amp; white</button>
         </div>
+        <select id="colour" class="sr-select" aria-label="Print in">
+          <option value="colour">Colour</option>
+          <option value="bw">Black and white</option>
+        </select>
       </div>
- 
- 
-      <div class="group" id="cardPanel" hidden>
-        <h3>Flash cards</h3>
-        <p class="lead">Type your cards in a text file (.txt or .md) and add it in step 1. Leave one empty line between cards. There are four kinds:</p>
-        <dl class="cardtypes">
-          <div><dt>Question card</dt><dd><pre>Q: What makes ATP?
-A: Mitochondria</pre><span class="res">Question on the front, answer on the back.</span></dd></div>
-          <div><dt>Keyword card</dt><dd><pre>Osmosis :: water moving through a membrane</pre><span class="res">Word on the front, meaning on the back.</span></dd></div>
-          <div><dt>Front and back</dt><dd><pre>Krebs cycle
+
+      <div class="seg-row">
+        <span class="seg-label"><span>Duplex flip edge</span></span>
+        <div class="seg" data-for="flip" role="group" aria-label="Duplex flip edge">
+          <button type="button" data-val="long" aria-pressed="true">Long edge</button>
+          <button type="button" data-val="short" aria-pressed="false">Short edge</button>
+        </div>
+        <select id="flip" class="sr-select" aria-label="My printer flips on">
+          <option value="long" selected>Long edge (most printers)</option>
+          <option value="short">Short edge</option>
+        </select>
+        <p class="hint" id="flipHint">Match your print dialog (usually Long edge). Backs are pre-rotated onto upright sheets.</p>
+      </div>
+
+      <div class="seg-row">
+        <span class="seg-label"><span>Paper size</span><span id="paperDim" style="font:400 .7rem/1 var(--mono);color:var(--muted)">210 × 297 mm</span></span>
+        <div class="seg seg-grid" data-for="paper" role="group" aria-label="Paper size">
+          <button type="button" data-val="a4" aria-pressed="true">A4</button>
+          <button type="button" data-val="a5" aria-pressed="false">A5</button>
+          <button type="button" data-val="a3" aria-pressed="false">A3</button>
+          <button type="button" data-val="b5" aria-pressed="false">B5</button>
+          <button type="button" data-val="letter" aria-pressed="false">Letter</button>
+          <button type="button" data-val="legal" aria-pressed="false">Legal</button>
+        </div>
+        <select id="paper" class="sr-select" aria-label="Paper">
+          <option value="a4">A4</option>
+          <option value="a5">A5</option>
+          <option value="a3">A3</option>
+          <option value="b5">B5</option>
+          <option value="letter">US Letter</option>
+          <option value="legal">US Legal</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="cardPanel" hidden>
+    <div class="sec-title"><span>Flash cards</span></div>
+    <p class="lead">Add a .txt or .md file with blank lines between cards:</p>
+    <dl class="cardtypes">
+      <div><dt>Question</dt><dd><pre>Q: What makes ATP?
+A: Mitochondria</pre><span class="res">Front: Q · Back: A</span></dd></div>
+      <div><dt>Keyword</dt><dd><pre>Osmosis :: water across a membrane</pre><span class="res">Front: word · Back: meaning</span></dd></div>
+      <div><dt>Front / Back</dt><dd><pre>Krebs cycle
 ---
-Happens in the matrix</pre><span class="res">Above the --- line goes on the front, below it on the back.</span></dd></div>
-          <div><dt>Note card</dt><dd><pre>Water splits at photosystem II</pre><span class="res">Anything else. It goes on the front, with no back.</span></dd></div>
-        </dl>
-        <div class="cardfoot">
-          <a class="btn secondary small" id="sampleCards" download="example-cards.txt">Download an example file</a>
-          <span class="hint">Text is sized to fill each card. Bold, italic and lists work too.</span>
-        </div>
-        <div class="fields">
-          <label class="f"><span>Cards per sheet</span>
-            <select id="cardsPerSheet">
-              <option value="4">4 large cards</option>
-              <option value="8" selected>8 cards, about 10 × 7 cm</option>
-              <option value="10">10 cards, business card size</option>
-              <option value="12">12 small cards</option>
-            </select>
-          </label>
-          <label class="f" id="cardPairsField"><span>PDF and photo pages</span>
-            <select id="cardPairs">
-              <option value="single">Each page is one card, no back</option>
-              <option value="pairs">Pages pair up: front, then back</option>
-            </select>
-          </label>
-        </div>
-      </div>
- 
-      <div class="group" id="nsPanel" hidden>
-        <h3>Notes sheet</h3>
-        <div class="fields">
-          <label class="f"><span>Paper direction</span>
-            <select id="nsOrient">
-              <option value="portrait">Portrait (upright)</option>
-              <option value="landscape">Landscape (sideways)</option>
-            </select>
-          </label>
-          <label class="f"><span>Space for notes</span>
-            <select id="nsPlace">
-              <option value="both">Beside and below</option>
-              <option value="side">Beside the page</option>
-              <option value="below">Below the page</option>
-            </select>
-          </label>
-          <label class="f"><span>Note style</span>
-            <select id="nsStyle">
-              <option value="lines">Lines</option>
-              <option value="dots">Dots, for diagrams</option>
-              <option value="squares">Squares, for maths</option>
-              <option value="blank">Blank</option>
-            </select>
-          </label>
-          <label class="f"><span>Page size</span>
-            <span class="ctl"><input type="range" id="nsSize" min="45" max="85" step="5" value="65"><output id="nsSizeOut">65%</output></span>
-          </label>
-          <p class="hint under">Smaller pages leave more room for notes. Keep dense textbook pages larger.</p>
-          <label class="f" id="nsSideField"><span>Notes side</span>
-            <select id="nsSide">
-              <option value="right">Right side on every page</option>
-              <option value="left">Left side on every page</option>
-              <option value="outer">Outer edge: right on fronts, left on backs</option>
-            </select>
-          </label>
-          <p class="hint under" id="nsSideHint">Same side on every page is easiest to write on. Outer edge keeps notes away from staples or spiral binding.</p>
-          <label class="c"><input type="checkbox" id="nsCornell">
-            <span>Add Cornell headings<span class="hint">“Questions” beside the page, to answer later with the page covered, and “Summary” below it, for the main points in your own words.</span></span>
-          </label>
-        </div>
-      </div>
- 
-      <div class="group">
-        <h3 id="pagesTitle">Pages and study sessions</h3>
-        <div class="fields">
-          <p class="hint" id="pagesHint">Print a session, study it, then print the next. Short sessions keep each stack small enough to finish.</p>
-          <label class="f"><span id="rangeLabel">Pages to print</span>
-            <input type="text" id="range" placeholder="All pages, or e.g. 1-20, 25, 40-" autocomplete="off">
-          </label>
-          <label class="c" id="splitRow"><input type="checkbox" id="split" checked>
-            <span>Split into sessions of <input type="number" id="sessionSize" min="1" max="400" value="15" aria-label="Pages per session"> pages</span>
-          </label>
-          <label class="c" id="recallRow"><input type="checkbox" id="recall" checked>
-            <span>Add a recall page at the end of each session<span class="hint">A ruled page that asks you to write what you remember before checking, with boxes to tick when you review it again.</span></span>
-          </label>
-        </div>
-      </div>
- 
-      <div class="group" id="convPanel" hidden>
-        <h3>Photos and text files</h3>
-        <div class="fields">
-          <label class="c" id="cleanupRow"><input type="checkbox" id="cleanup" checked>
-            <span>Clean up photos<span class="hint">Whitens the paper and darkens the ink, removing shadows. Saves toner and lets margin trimming work.</span></span>
-          </label>
-          <div class="fields" id="textSizeRow">
-            <label class="f"><span>Text size</span>
-              <select id="textSize">
-                <option value="10">10 pt, compact</option>
-                <option value="11" selected>11 pt, like most books</option>
-                <option value="12">12 pt</option>
-                <option value="13">13 pt, easy reading</option>
-                <option value="14">14 pt, large</option>
-              </select>
-            </label>
-            <p class="hint under">Text files are laid out to fit the layout, so they print at exactly this size.</p>
-          </div>
-        </div>
-      </div>
- 
-      <details class="group">
-        <summary>Paper, margins and binding</summary>
-        <div class="fields">
-          <label class="f"><span>Paper</span>
-            <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select>
-          </label>
-          <label class="f"><span>Outer margin (mm)</span>
-            <input type="number" id="margin" min="0" max="25" step="1" value="5">
-          </label>
-          <label class="f" id="gutterField"><span>Fold margin (mm)</span>
-            <input type="number" id="gutter" min="0" max="25" step="1" value="6">
-          </label>
-          <label class="f" id="bindField"><span>Spiral binding margin (mm)</span>
-            <input type="number" id="bind" min="0" max="30" step="1" value="0">
-          </label>
-          <p class="hint under" id="bindHint" hidden>Adds space on the left of each front and the right of each back, so punched holes miss the text.</p>
-          <label class="c"><input type="checkbox" id="trim" checked>
-            <span>Trim empty margins so text prints larger</span>
-          </label>
-          <div class="fields" id="trimOpts">
-            <label class="f"><span>Trim style</span>
-              <select id="trimMode">
-                <option value="uniform">Same size on every page</option>
-                <option value="page">Each page separately (largest text)</option>
-              </select>
-            </label>
-            <label class="f"><span>Breathing room</span>
-              <span class="ctl"><input type="range" id="pad" min="0" max="8" step="1" value="2"><output id="padOut">2%</output></span>
-            </label>
-          </div>
-        </div>
-      </details>
+Happens in the matrix</pre><span class="res">Split by ---</span></dd></div>
+      <div><dt>Note card</dt><dd><pre>Water splits at photosystem II</pre><span class="res">Front only</span></dd></div>
+    </dl>
+    <div class="cardfoot">
+      <a class="btn secondary small" id="sampleCards" download="example-cards.txt">Example file</a>
     </div>
+    <div class="fields">
+      <label class="f"><span>Cards per sheet</span>
+        <select id="cardsPerSheet">
+          <option value="4">4 large</option>
+          <option value="8" selected>8 (10 × 7 cm)</option>
+          <option value="10">10 business</option>
+          <option value="12">12 small</option>
+        </select>
+      </label>
+      <label class="f" id="cardPairsField"><span>PDF / photo pages</span>
+        <select id="cardPairs">
+          <option value="single">1 page = 1 card</option>
+          <option value="pairs">Pair front &amp; back</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="sec" id="nsPanel" hidden>
+    <div class="sec-title"><span>Notes sheet</span></div>
+    <div class="fields">
+      <label class="f"><span>Orientation</span>
+        <select id="nsOrient">
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+      <label class="f"><span>Note space</span>
+        <select id="nsPlace">
+          <option value="both">Beside &amp; below</option>
+          <option value="side">Beside page</option>
+          <option value="below">Below page</option>
+        </select>
+      </label>
+      <label class="f"><span>Note style</span>
+        <select id="nsStyle">
+          <option value="lines">Lines</option>
+          <option value="dots">Dots</option>
+          <option value="squares">Squares</option>
+          <option value="blank">Blank</option>
+        </select>
+      </label>
+      <label class="f"><span>Page size</span>
+        <span class="ctl"><input type="range" id="nsSize" min="45" max="85" step="5" value="65"><output id="nsSizeOut">65%</output></span>
+      </label>
+      <label class="f" id="nsSideField"><span>Notes side</span>
+        <select id="nsSide">
+          <option value="right">Right on every page</option>
+          <option value="left">Left on every page</option>
+          <option value="outer">Outer edge (mirrored)</option>
+        </select>
+      </label>
+      <p class="hint" id="nsSideHint">Outer edge keeps notes away from staples or binding.</p>
+      <label class="c"><input type="checkbox" id="nsCornell">
+        <span>Cornell headings<span class="hint">Adds “Questions” beside and “Summary” below.</span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title"><span id="pagesTitle">04 · Pages &amp; sessions</span></div>
+    <div class="fields">
+      <p class="hint" id="pagesHint">Print one study session at a time to keep stacks manageable.</p>
+      <label class="f stack"><span id="rangeLabel">Pages to print</span>
+        <input type="text" id="range" placeholder="All pages, or e.g. 1-20, 25, 40-" autocomplete="off">
+      </label>
+      <label class="c" id="splitRow"><input type="checkbox" id="split" checked>
+        <span>Split into <input type="number" id="sessionSize" min="1" max="400" value="15" aria-label="Pages per session"> page sessions</span>
+      </label>
+      <label class="c" id="recallRow"><input type="checkbox" id="recall" checked>
+        <span>Add a recall page<span class="hint">Ruled active-recall sheet with spaced-repetition checkboxes at the end of each session.</span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="sec" id="convPanel" hidden>
+    <div class="sec-title"><span>Photos &amp; text</span></div>
+    <div class="fields">
+      <label class="c" id="cleanupRow"><input type="checkbox" id="cleanup" checked>
+        <span>Clean up photos<span class="hint">Whitens paper &amp; darkens ink to remove shadows.</span></span>
+      </label>
+      <div class="fields" id="textSizeRow">
+        <label class="f"><span>Text size</span>
+          <select id="textSize">
+            <option value="10">10 pt</option>
+            <option value="11" selected>11 pt</option>
+            <option value="12">12 pt</option>
+            <option value="13">13 pt</option>
+            <option value="14">14 pt</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <details class="group">
+      <summary>Margins, binding &amp; trim</summary>
+      <div class="fields">
+        <label class="f"><span>Outer margin (mm)</span>
+          <input type="number" id="margin" min="0" max="25" step="1" value="5">
+        </label>
+        <label class="f" id="gutterField"><span>Fold margin (mm)</span>
+          <input type="number" id="gutter" min="0" max="25" step="1" value="6">
+        </label>
+        <label class="f" id="bindField"><span>Binding margin (mm)</span>
+          <input type="number" id="bind" min="0" max="30" step="1" value="0">
+        </label>
+        <p class="hint" id="bindHint" hidden>Adds space on the bound edge for spiral or hole-punch binding.</p>
+        <label class="c"><input type="checkbox" id="trim" checked>
+          <span>Trim empty margins</span>
+        </label>
+        <div class="fields" id="trimOpts">
+          <label class="f"><span>Trim style</span>
+            <select id="trimMode">
+              <option value="uniform">Uniform</option>
+              <option value="page">Per page (largest)</option>
+            </select>
+          </label>
+          <label class="f"><span>Breathing room</span>
+            <span class="ctl"><input type="range" id="pad" min="0" max="8" step="1" value="2"><output id="padOut">2%</output></span>
+          </label>
+        </div>
+      </div>
+    </details>
   </section>
 </main>
- 
-<aside class="side">
-  <div class="card">
-    <section>
-      <div class="sidehead"><h2>Preview</h2><span>Sheet 1</span></div>
-      <div class="diagram" id="diagram"></div>
-      <p class="summary" id="summary"></p>
-      <div class="howto" id="howto"></div>
-    </section>
-    <section>
-      <button class="primary" id="go" disabled>Make PDF</button>
-      <p class="status" id="status" role="status" aria-live="polite">Choose files to begin.</p>
-    </section>
-    <section class="result" id="result" hidden>
+
+<aside class="stage-col">
+  <div class="canvas-bar">
+    <div class="pager">
+      <button type="button" id="prevSheet" aria-label="Previous sheet" disabled>←</button>
+      <span class="pager-label" id="sheetMeta">Sheet 1 / 1</span>
+      <button type="button" id="nextSheet" aria-label="Next sheet" disabled>→</button>
+    </div>
+    <div class="spec-pills" id="statsStrip">
+      <span><strong id="statPages">0</strong> <span id="statPagesLabel">pages</span></span>
+      <span><strong id="statSheets">0</strong> sheets</span>
+      <span><strong id="statSessions">1</strong> sessions</span>
+    </div>
+  </div>
+
+  <div class="canvas-body">
+    <div class="diagram" id="diagram"></div>
+  </div>
+
+  <section class="result" id="result" hidden>
+    <div class="result-head">
       <h2>Ready to print</h2>
       <div class="btns">
-        <button type="button" class="primary" id="printAll">Print</button>
+        <button type="button" class="primary" id="printAll">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print
+        </button>
         <a class="btn secondary" id="dl" download>Download PDF</a>
-        <a class="btn secondary" id="open" target="_blank" rel="noopener">Open in new tab</a>
+        <a class="btn secondary" id="open" target="_blank" rel="noopener">Open in tab</a>
       </div>
-      <p class="hint" id="printTip"></p>
-      <div class="thumbs" id="thumbs"></div>
-      <div class="tablewrap"><table id="sessTable"></table></div>
-    </section>
+    </div>
+    <p id="printTip"></p>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="tablewrap"><table id="sessTable"></table></div>
+  </section>
+
+  <div class="dock">
+    <div class="dock-info">
+      <p class="summary" id="summary"></p>
+      <div class="howto" id="howto"></div>
+    </div>
+    <div class="dock-cta">
+      <p class="status" id="status" role="status" aria-live="polite">Choose files to begin.</p>
+      <button class="primary" id="go" disabled>Make PDF</button>
+    </div>
   </div>
 </aside>
 </div>
- 
-<footer>Pages from your PDFs are copied as they are, so text stays sharp. Everything happens in your browser.
-  <button type="button" class="secondary small" id="resetSettings" style="margin-top:12px;display:block">Reset all settings</button></footer>
 </div>
  
 <!-- Core: layout planning and PDF building. No DOM access, so it can be tested on its own. -->
@@ -440,7 +998,22 @@ function makeGrey(doc, page, gsRef) {
     P.rectangle(0, 0, page.getWidth(), page.getHeight()), P.fill(), P.popGraphicsState());
 }
 const MM = 72 / 25.4;
-const PAPER = { a4: [595.28, 841.89], letter: [612, 792] };
+const PAPER = {
+  a4: [595.28, 841.89],
+  a5: [419.53, 595.28],
+  a3: [841.89, 1190.55],
+  b5: [498.90, 708.66],
+  letter: [612, 792],
+  legal: [612, 1008],
+};
+const PAPER_META = {
+  a4: { name: 'A4', dim: '210 × 297 mm' },
+  a5: { name: 'A5', dim: '148 × 210 mm' },
+  a3: { name: 'A3', dim: '297 × 420 mm' },
+  b5: { name: 'B5', dim: '176 × 250 mm' },
+  letter: { name: 'Letter', dim: '8.5 × 11 in' },
+  legal: { name: 'Legal', dim: '8.5 × 14 in' },
+};
 const RECALL_SIZE = [595.28, 841.89];
  
 const LAYOUTS = {
@@ -1421,28 +1994,179 @@ function updatePreview() {
   }
  
   const r = currentPlan(o);
-  if (r.error) { $('diagram').innerHTML = ''; $('summary').textContent = ''; $('howto').innerHTML = ''; setStatus(r.error, true); $('go').disabled = true; return; }
+  if (r.error) { $('diagram').innerHTML = ''; $('summary').textContent = ''; $('howto').innerHTML = ''; $('statsStrip').hidden = true; setStatus(r.error, true); $('go').disabled = true; return; }
   if (S.building) { setStatus('Preparing pages…'); $('go').disabled = true; }
   else if (S.srcDoc) { setStatus('Ready when you are.'); $('go').disabled = false; }
   else if (S.entries.length) { setStatus(S.buildError || 'Preparing pages…', !!S.buildError); $('go').disabled = !!S.buildError; }
   else { setStatus('Choose files to begin.'); $('go').disabled = true; }
  
   const { plan } = r;
-  const front = plan.pages[0] || { w: 595, h: 842, cells: [] };
-  const back = plan.singleSided ? null : (plan.pages[1] || { w: front.w, h: front.h, cells: [] });
-  if (!back) {
-    const sc = 190 / front.w;
-    $('diagram').innerHTML = `<svg viewBox="0 0 400 ${front.h * sc + 10}" role="img" aria-label="Layout of the first sheet">${sheetSvg(front, 105, 5, sc)}</svg><div class="cap"><span>Front only</span></div>`;
+  const totalSheets = Math.max(1, plan.singleSided ? plan.pages.length : Math.ceil(plan.pages.length / 2));
+  if (S.sheetIdx == null || S.sheetIdx >= totalSheets) S.sheetIdx = 0;
+  if (S.sheetIdx < 0) S.sheetIdx = 0;
+  const pm = PAPER_META[o.paper] || PAPER_META.a4;
+  const paperLabel = pm.name;
+  $('paperDim').textContent = pm.dim;
+  const flipLabel = plan.singleSided ? '1-sided' : (flipEdge(plan) === 'short' ? 'Short-edge' : 'Long-edge');
+  $('sheetMeta').textContent = `Sheet ${S.sheetIdx + 1} / ${totalSheets}`;
+  $('prevSheet').disabled = S.sheetIdx <= 0;
+  $('nextSheet').disabled = S.sheetIdx >= totalSheets - 1;
+  const front = plan.pages[plan.singleSided ? S.sheetIdx : S.sheetIdx * 2] || { w: 595, h: 842, cells: [] };
+  const back = plan.singleSided ? null : (plan.pages[S.sheetIdx * 2 + 1] || { w: front.w, h: front.h, cells: [] });
+  const land = front.w > front.h;
+  const edge = flipEdge(plan);
+  // On landscape spreads, Long edge is top/bottom (horizontal flip axis) and Short edge is left/right (vertical).
+  // On portrait sheets, Long edge is left/right (vertical) and Short edge is top/bottom (horizontal).
+  const flipAxisX = !plan.singleSided && ((land && edge === 'long') || (!land && edge === 'short'));
+  if (S.viewMode === '3d') {
+    const isBooklet = o.layout === 'booklet' && !!back;
+    const boxW = land ? 480 : 320;
+    const boxH = Math.round(boxW * (front.h / front.w));
+    const fSvg = sheetSvg(front, 0, 0, 1);
+    const bSvg = back ? sheetSvg(back, 0, 0, 1) : '';
+    const foldDeg = isBooklet ? (S.foldDeg ?? 28) : 0;
+    const useAxisX = flipAxisX && !isBooklet;
+    const edgeBarHtml = !back ? '' : `<div class="flip-edge-bar ${flipAxisX ? 'edge-top' : 'edge-left'}"><span class="flip-edge-pill">${edge} edge flip</span></div>`;
+
+    let bodyHtml = '';
+    if (isBooklet) {
+      const hw = front.w / 2;
+      bodyHtml = `${edgeBarHtml}<div class="book3d" id="book3d">
+        <div class="leaf3d leaf3d-left" id="leafLeft">
+          <div class="leaf3d-face leaf3d-front"><svg viewBox="0 0 ${hw} ${front.h}" preserveAspectRatio="none">${fSvg}</svg></div>
+          <div class="leaf3d-face leaf3d-back"><svg viewBox="${hw} 0 ${hw} ${back.h}" preserveAspectRatio="none">${bSvg}</svg></div>
+        </div>
+        <div class="leaf3d leaf3d-right" id="leafRight">
+          <div class="leaf3d-face leaf3d-front"><svg viewBox="${hw} 0 ${hw} ${front.h}" preserveAspectRatio="none">${fSvg}</svg></div>
+          <div class="leaf3d-face leaf3d-back"><svg viewBox="0 0 ${hw} ${back.h}" preserveAspectRatio="none">${bSvg}</svg></div>
+        </div>
+      </div>`;
+    } else {
+      bodyHtml = `${edgeBarHtml}<div class="sheet3d ${useAxisX ? 'axis-x' : ''}">
+        <div class="sheet3d-face sheet3d-front"><svg viewBox="0 0 ${front.w} ${front.h}">${fSvg}</svg></div>
+        ${back ? `<div class="sheet3d-face sheet3d-back"><svg viewBox="0 0 ${back.w} ${back.h}">${bSvg}</svg></div>` : `<div class="sheet3d-face sheet3d-back" style="background:var(--sheet)"></div>`}
+      </div>`;
+    }
+
+    $('diagram').innerHTML = `<div class="stage3d-wrap">
+      <div class="stage3d-scene" id="stage3dScene" title="Drag to orbit in 3D · Click to flip">
+        <div class="stage3d-floor" id="stage3dFloor"></div>
+        <div class="stage3d-rig" id="stage3dRig" style="width:${boxW}px;height:${boxH}px;max-width:86vw">${bodyHtml}</div>
+      </div>
+      <div class="stage3d-bar">
+        <span class="stage3d-tag"><b id="flipSideName">${S.flipped ? 'Back' : 'Front'}</b> · ${paperLabel} · ${flipLabel}</span>
+        ${back ? `<span class="sep"></span><button type="button" class="secondary small" id="flipSheetBtn">Flip ${useAxisX ? '↕' : '↻'}</button>` : ''}
+        ${isBooklet ? `<span class="sep"></span><label class="fold-ctl">Fold <input type="range" id="foldSlider" min="0" max="155" step="1" value="${foldDeg}"><span id="foldOut">${foldDeg}°</span></label>` : ''}
+        <span class="sep"></span>
+        <button type="button" class="secondary small" id="reset3dBtn">Reset</button>
+      </div>
+      <span class="stage3d-hint">Drag to orbit in 3D${back ? ` · Click to flip along ${edge} edge` : ''}${isBooklet ? ' · Slide Fold for booklet' : ''}</span>
+    </div>`;
+
+    const rig = $('stage3dRig'), scene = $('stage3dScene'), floor = $('stage3dFloor');
+    const apply3d = (instant) => {
+      const baseX = (useAxisX && S.flipped) ? 180 : 0;
+      const baseY = (!useAxisX && S.flipped) ? 180 : 0;
+      const rx = (S.rotX ?? 14) + baseX, ry = (S.rotY ?? -14) + baseY;
+      rig.classList.toggle('dragging', !!instant);
+      rig.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      if (floor) {
+        const shiftX = Math.max(-28, Math.min(28, -(S.rotY ?? -14) * 0.6));
+        floor.style.transform = `translateX(${shiftX}px) scale(${1 - Math.abs(S.rotX ?? 14) * 0.004})`;
+      }
+      if (isBooklet) {
+        const f = S.foldDeg ?? 28;
+        const half = f / 2;
+        const ll = $('leafLeft'), lr = $('leafRight');
+        if (ll && lr) {
+          ll.classList.toggle('instant', !!instant);
+          lr.classList.toggle('instant', !!instant);
+          ll.style.transform = `rotateY(${-half}deg)`;
+          lr.style.transform = `rotateY(${half}deg)`;
+          const crease = (0.04 + (f / 155) * 0.24).toFixed(3);
+          ll.style.setProperty('--crease', crease);
+          lr.style.setProperty('--crease', crease);
+        }
+      }
+      const name = $('flipSideName');
+      if (name) {
+        const effX = (((rx % 360) + 360) % 360);
+        const effY = (((ry % 360) + 360) % 360);
+        const backX = effX > 90 && effX < 270;
+        const backY = effY > 90 && effY < 270;
+        name.textContent = (backX !== backY) ? 'Back' : 'Front';
+      }
+    };
+    apply3d(true);
+
+    // Drag to orbit in 3D, click (without drag) to flip
+    let down = false, moved = false, sx = 0, sy = 0, startRx = 14, startRy = -14;
+    scene.addEventListener('pointerdown', e => {
+      down = true; moved = false; sx = e.clientX; sy = e.clientY;
+      startRx = S.rotX ?? 14; startRy = S.rotY ?? -14;
+      scene.setPointerCapture(e.pointerId);
+      scene.classList.add('dragging');
+    });
+    scene.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      if (!moved) return;
+      S.rotY = Math.max(-180, Math.min(180, startRy + dx * 0.45));
+      S.rotX = Math.max(-65, Math.min(65, startRx - dy * 0.35));
+      apply3d(true);
+    });
+    const endDrag = () => {
+      if (!down) return;
+      down = false;
+      scene.classList.remove('dragging');
+      if (!moved && back) {
+        S.flipped = !S.flipped;
+        apply3d(false);
+      }
+    };
+    scene.addEventListener('pointerup', endDrag);
+    scene.addEventListener('pointercancel', endDrag);
+
+    if ($('flipSheetBtn')) {
+      $('flipSheetBtn').addEventListener('click', () => { S.flipped = !S.flipped; apply3d(false); });
+    }
+    if ($('foldSlider')) {
+      $('foldSlider').addEventListener('input', e => {
+        S.foldDeg = +e.target.value;
+        $('foldOut').textContent = S.foldDeg + '°';
+        apply3d(true);
+      });
+    }
+    $('reset3dBtn').addEventListener('click', () => {
+      S.rotX = 14; S.rotY = -14; S.flipped = false;
+      if (isBooklet) { S.foldDeg = 28; if ($('foldSlider')) { $('foldSlider').value = 28; $('foldOut').textContent = '28°'; } }
+      apply3d(false);
+    });
+  } else if (!back) {
+    const sc = 360 / front.w;
+    $('diagram').innerHTML = `<svg viewBox="0 0 420 ${front.h * sc + 16}" role="img" aria-label="Layout of sheet ${S.sheetIdx + 1}">${sheetSvg(front, 30, 8, sc)}</svg><div class="cap"><span>Front only · ${paperLabel}</span></div>`;
   } else {
-  const maxH = Math.max(front.h, back.h), gap = 26, totalW = front.w + back.w + gap * 3;
-  const scale = 400 / totalW, H = maxH * scale + 10;
-  $('diagram').innerHTML = `<svg viewBox="0 0 400 ${H}" role="img" aria-label="Layout of the first sheet, front and back">
-    ${sheetSvg(front, gap * scale, 5 + (maxH - front.h) * scale / 2, scale)}
-    ${sheetSvg(back, (front.w + gap * 2) * scale, 5 + (maxH - back.h) * scale / 2, scale)}
-  </svg><div class="cap"><span>Front</span><span>Back</span></div>`;
+    const maxH = Math.max(front.h, back.h), gap = 34, totalW = front.w + back.w + gap * 3;
+    const scale = 720 / totalW, H = maxH * scale + 16;
+    const fx = gap * scale, fy = 8 + (maxH - front.h) * scale / 2;
+    const fw = front.w * scale, fh = front.h * scale;
+    const edgeLine = flipAxisX
+      ? `<line x1="${fx}" y1="${fy}" x2="${fx + fw}" y2="${fy}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 4"/>`
+      : `<line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy + fh}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 4"/>`;
+    $('diagram').innerHTML = `<svg viewBox="0 0 720 ${H}" role="img" aria-label="Layout of sheet ${S.sheetIdx + 1}, front and back">
+      ${sheetSvg(front, fx, fy, scale)}
+      ${edgeLine}
+      ${sheetSvg(back, (front.w + gap * 2) * scale, 8 + (maxH - back.h) * scale / 2, scale)}
+    </svg><div class="cap"><span>Front · ${paperLabel} (${edge} edge axis)</span><span>Back · ${back.turn ? 'pre-rotated 180° for ' : ''}${flipLabel}</span></div>`;
   }
  
   const sheets = plan.sheets, blanks = plan.sessions.reduce((a, s) => a + s.blanks, 0);
+  $('statsStrip').hidden = false;
+  $('statPages').textContent = r.cards ? (r.demo ? '16' : r.indices.length) : (S.srcDoc ? r.indices.length : '40');
+  $('statPagesLabel').textContent = r.cards ? 'Cards' : (S.srcDoc ? 'Pages' : 'Demo pages');
+  $('statSheets').textContent = sheets;
+  $('statSessions').textContent = plan.sessions.length;
   const what = r.cards ? (r.demo ? 'Example: 16 cards' : `${r.indices.length} card${r.indices.length === 1 ? '' : 's'}`) : S.srcDoc ? `${r.indices.length} page${r.indices.length === 1 ? '' : 's'}` : 'Example';
   let sum = `${what}: ${sheets} sheet${sheets === 1 ? '' : 's'} of paper`;
   if (plan.sessions.length > 1) sum += ` in ${plan.sessions.length} sessions`;
@@ -2036,7 +2760,111 @@ document.addEventListener('input', e => { if (e.target.closest('main') && e.targ
 document.addEventListener('change', e => { if (e.target.closest('main') && e.target.type !== 'file') updatePreview(); });
 $('go').addEventListener('click', generate);
  
+// Studio Theme Picker (9 curated Light & Dark themes)
+const THEME_KEY = 'pustika-theme-v2';
+const THEMES = {
+  luxury:     { name: 'Quiet Luxury',       dot: 'linear-gradient(135deg,#F7E6CA 50%,#AD9C8E 50%)' },
+  kyoto:      { name: 'Kyoto Washi',        dot: 'linear-gradient(135deg,#DCE5D5 50%,#2F4234 50%)' },
+  oxford:     { name: 'Oxford Library',     dot: 'linear-gradient(135deg,#FBF8F1 50%,#7A1F2B 50%)' },
+  terracotta: { name: 'Terracotta Atelier', dot: 'linear-gradient(135deg,#FBF6F0 50%,#C45D3E 50%)' },
+  forest:     { name: 'Lush Forest',        dot: 'linear-gradient(135deg,#CFFFDC 50%,#2E6F40 50%)' },
+  espresso:   { name: 'Espresso & Brass',   dot: 'linear-gradient(135deg,#1A1512 50%,#D4A359 50%)' },
+  blueprint:  { name: 'Blueprint',          dot: 'linear-gradient(135deg,#0B1829 50%,#4A90E2 50%)' },
+  eclipse:    { name: 'Blue Eclipse',       dot: 'linear-gradient(135deg,#0F0E47 50%,#8686AC 50%)' },
+  noir:       { name: 'Gothic Noir',        dot: 'linear-gradient(135deg,#000000 50%,#988686 50%)' },
+};
+function applyTheme(name) {
+  const t = THEMES[name] ? name : 'luxury';
+  document.documentElement.dataset.theme = t;
+  $('themeCurName').textContent = THEMES[t].name;
+  $('themeCurDot').style.background = THEMES[t].dot;
+  $('themePop').querySelectorAll('.theme-opt').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.theme === t));
+  });
+}
+function setThemePop(open) {
+  $('themePop').hidden = !open;
+  $('themeMenuBtn').setAttribute('aria-expanded', String(open));
+}
+try { applyTheme(localStorage.getItem(THEME_KEY) || 'luxury'); } catch (e) { applyTheme('luxury'); }
+$('themeMenuBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  setThemePop($('themePop').hidden);
+});
+$('themePop').addEventListener('click', e => {
+  const btn = e.target.closest('.theme-opt');
+  if (!btn) return;
+  applyTheme(btn.dataset.theme);
+  try { localStorage.setItem(THEME_KEY, btn.dataset.theme); } catch (err) {}
+  setThemePop(false);
+});
+document.addEventListener('click', e => { if (!$('themeMenu').contains(e.target)) setThemePop(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setThemePop(false); });
+
+// Segmented controls synced with backing <select> elements
+function syncSegments() {
+  document.querySelectorAll('.seg[data-for]').forEach(seg => {
+    const sel = $(seg.dataset.for);
+    if (!sel) return;
+    seg.querySelectorAll('button[data-val]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.val === sel.value));
+    });
+  });
+}
+document.querySelectorAll('.seg[data-for]').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-val]');
+    if (!btn) return;
+    const sel = $(seg.dataset.for);
+    if (!sel || sel.value === btn.dataset.val) return;
+    sel.value = btn.dataset.val;
+    syncSegments();
+    updatePreview();
+  });
+});
+
+// Sheet pager & 3D Stage / Flat Spread view mode
+S.sheetIdx = 0;
+S.viewMode = '3d';
+S.flipped = false;
+S.rotX = 14;
+S.rotY = -14;
+S.foldDeg = 28;
+$('prevSheet').addEventListener('click', () => { if (S.sheetIdx > 0) { S.sheetIdx--; S.flipped = false; updatePreview(); } });
+$('nextSheet').addEventListener('click', () => { S.sheetIdx++; S.flipped = false; updatePreview(); });
+$('viewSpread').addEventListener('click', () => {
+  S.viewMode = 'spread';
+  $('viewSpread').setAttribute('aria-pressed', 'true');
+  $('view3d').setAttribute('aria-pressed', 'false');
+  updatePreview();
+});
+$('view3d').addEventListener('click', () => {
+  S.viewMode = '3d';
+  S.flipped = false;
+  $('viewSpread').setAttribute('aria-pressed', 'false');
+  $('view3d').setAttribute('aria-pressed', 'true');
+  updatePreview();
+});
+
+// Full-window drag & drop
+let dragDepth = 0;
+const dropOverlay = $('dropOverlay');
+window.addEventListener('dragenter', e => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; dropOverlay.classList.add('show'); }
+});
+window.addEventListener('dragover', e => { e.preventDefault(); });
+window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dropOverlay.classList.remove('show'); });
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  dragDepth = 0;
+  dropOverlay.classList.remove('show');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length && !e.target.closest('#drop')) {
+    addFiles(e.dataTransfer.files, true);
+  }
+});
+
 loadSettings();
+syncSegments();
 updatePreview();
 </script>
 </body>
