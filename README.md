@@ -53,6 +53,14 @@ Oxygen is a by-product
 - **Sessions**: split a PDF into chunks that each start on a fresh sheet, so you can print one at a time.
 - **Recall page**: added at the end of each session, for writing what you remember before checking, with review boxes for spaced practice.
 - **Margin trimming**: removes empty margins so text prints larger.
+- **Black and white preview**: converts the output PDF to greyscale so you can preview how coloured diagrams and highlights will look in monochrome.
+
+## Print studio & preview
+
+- **Interactive 3D Stage**: drag to orbit sheets in 3D, click to flip front/back along your chosen printer flip edge, and slide **Fold** in Booklet mode to inspect the hinged 3D fold crease. Switch to **Flat Spread** anytime, and step through every sheet in the document.
+- **Paper sizes**: A4, A5, A3, B5, US Letter, and US Legal.
+- **Themes**: 9 built-in Light and Dark studio themes (*Quiet Luxury*, *Kyoto Washi*, *Oxford Library*, *Terracotta Atelier*, *Lush Forest*, *Espresso & Brass*, *Blueprint*, *Blue Eclipse*, and *Gothic Noir*).
+- **Full-window drag and drop**: drop PDFs, photos, or text/Markdown files anywhere on the page.
 
 ## Publish on GitHub Pages
 
@@ -63,7 +71,7 @@ Oxygen is a by-product
 
 ## Printing tips
 
-- Print double-sided with the flip setting the app shows (short edge for booklets and cut and stack).
+- Print double-sided in **Portrait** with the flip setting you chose in the app (**long edge** by default — Pustika pre-rotates sideways layouts and backs onto upright sheets so you never have to change printer settings between layouts).
 - Keep the paper size the same as in the app, and print at actual size (100%).
 
 Built with [pdf-lib](https://pdf-lib.js.org/) and [PDF.js](https://mozilla.github.io/pdf.js/).
