@@ -429,14 +429,17 @@ input[type=range]{accent-color:var(--ink);width:120px;cursor:pointer}
 output{font:500 .74rem/1 var(--mono);color:var(--ink-2);min-width:3.5ch;text-align:right}
 
 /* Accordion inside Inspector */
-details.group{margin-top:0;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);overflow:hidden}
+details.group{margin-top:0;padding:0;border:1px solid var(--line-strong);border-radius:7px;background:var(--bg);overflow:hidden;transition:border-color .14s}
+details.group:hover{border-color:var(--ink-2)}
 details.group summary{
   cursor:pointer;font:600 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink-2);list-style:none;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;
+  color:var(--ink);list-style:none;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;
+  transition:background .14s;
 }
+details.group summary:hover{background:var(--surface)}
 details.group summary::-webkit-details-marker{display:none}
-details.group summary::after{content:"+";font-size:.95rem;color:var(--muted)}
-details.group[open] summary{border-bottom:1px solid var(--line)}
+details.group summary::after{content:"+";font-size:.95rem;color:var(--ink-2)}
+details.group[open] summary{border-bottom:1px solid var(--line-strong)}
 details.group[open] summary::after{content:"−"}
 details.group > .fields{padding:12px}
 
@@ -683,7 +686,7 @@ td.act button{padding:3px 9px;font-size:.74rem;margin-left:4px}
     <h1>Pustika</h1>
     <span class="deva" lang="hi">पुस्तिका</span>
     <span class="brand-sep" aria-hidden="true"></span>
-    <span class="brand-tag">Duplex print studio</span>
+    <span class="brand-tag">Duplex Print Studio</span>
   </div>
 
   <div class="mode-switch" role="group" aria-label="Preview mode">
@@ -757,19 +760,6 @@ td.act button{padding:3px 9px;font-size:.74rem;margin-left:4px}
           <option value="colour">Colour</option>
           <option value="bw">Black and white</option>
         </select>
-      </div>
-
-      <div class="seg-row">
-        <span class="seg-label"><span>Duplex flip edge</span></span>
-        <div class="seg" data-for="flip" role="group" aria-label="Duplex flip edge">
-          <button type="button" data-val="long" aria-pressed="true">Long edge</button>
-          <button type="button" data-val="short" aria-pressed="false">Short edge</button>
-        </div>
-        <select id="flip" class="sr-select" aria-label="My printer flips on">
-          <option value="long" selected>Long edge (most printers)</option>
-          <option value="short">Short edge</option>
-        </select>
-        <p class="hint" id="flipHint">Match your print dialog (usually Long edge). Backs are pre-rotated onto upright sheets.</p>
       </div>
 
       <div class="seg-row">
@@ -906,8 +896,20 @@ Happens in the matrix</pre><span class="res">Split by ---</span></dd></div>
 
   <section class="sec">
     <details class="group">
-      <summary>Margins, binding &amp; trim</summary>
+      <summary>Margins, binding &amp; advanced</summary>
       <div class="fields">
+        <div class="seg-row" id="flipRow">
+          <span class="seg-label"><span>Duplex flip edge</span></span>
+          <div class="seg" data-for="flip" role="group" aria-label="Duplex flip edge">
+            <button type="button" data-val="long" aria-pressed="true">Long edge</button>
+            <button type="button" data-val="short" aria-pressed="false">Short edge</button>
+          </div>
+          <select id="flip" class="sr-select" aria-label="My printer flips on">
+            <option value="long" selected>Long edge (most printers)</option>
+            <option value="short">Short edge</option>
+          </select>
+          <p class="hint" id="flipHint">Leave on Long edge (most printers). Only switch to Short edge if your printer is set to short-edge duplex.</p>
+        </div>
         <label class="f"><span>Outer margin (mm)</span>
           <input type="number" id="margin" min="0" max="25" step="1" value="5">
         </label>
@@ -2001,6 +2003,7 @@ function updatePreview() {
   else { setStatus('Choose files to begin.'); $('go').disabled = true; }
  
   const { plan } = r;
+  $('flipRow').hidden = !!plan.singleSided;
   const totalSheets = Math.max(1, plan.singleSided ? plan.pages.length : Math.ceil(plan.pages.length / 2));
   if (S.sheetIdx == null || S.sheetIdx >= totalSheets) S.sheetIdx = 0;
   if (S.sheetIdx < 0) S.sheetIdx = 0;
