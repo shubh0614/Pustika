@@ -1,33 +1,43 @@
-# Pustika
+# Pustika (पुस्तिका)
 
-Rearrange PDFs, photos of notes and text files for double-sided study printing. Runs entirely in the browser, so files are never uploaded.
+Client-side PDF imposition and study-printing studio. Turn PDFs, photos of notes, and text/Markdown files into print-ready booklets, N-up sheets, flash cards, and note-taking layouts—entirely in your browser, with zero uploads.
 
-## Supported files
+**Live app:** https://shubh0614.github.io/Pustika/
 
-- **PDF**: pages are copied as-is, so text stays sharp.
-- **Photos** (JPG, PNG, WebP and anything else your browser can open; HEIC only in Safari): an optional cleanup whitens the paper and darkens the ink, removing shadows.
-- **Text (.txt) and Markdown (.md)**: laid out to fit the chosen layout, so they print at exactly the text size you pick. Markdown headings, bold, italic, lists, quotes, code and tables are supported. Text in scripts like Hindi is drawn by the browser so it shows correctly.
-- Pick several files to combine them in name order, or use **Add more files** to append.
-- Word, PowerPoint and Excel files: export them to PDF first.
+---
+
+## Why
+
+Printing PDFs double-sided in booklet or 2-up mode usually ends in upside-down back pages because browsers and printer drivers disagree on how to rotate landscape pages and what "long edge" vs "short edge" means.
+
+Pustika fixes this at the PDF level: every output page is emitted as an upright **Portrait** sheet with all landscape and back-side rotations baked directly into the PDF content stream. Leave both Pustika and your print dialog on **Long edge** (the default on most printers) and every layout prints right-side up.
 
 ## Layouts
 
-- **Booklet**: fold each session's sheets in half and staple. Best for books.
-- **Pocket book**: quarter-size book, 4 pages per side. Cut the stack across the middle, put the bottom pile under the top, fold and staple. Best for text notes.
-- **Flash cards**: 4 to 12 cards per sheet, with each back printed behind its front. Cut along the lines.
-- **Cut and stack**: cut the printed stack in half and stack the piles. No folding.
-- **2, 4 or 6 per side**: papers and notes (2), lecture slides (4 or 6).
-- **Page and notes**: one page per side with ruled space for notes.
-- **Notes sheet**: one page per side with note space you set up: beside the page, below it, or both, on portrait or landscape paper. Choose lines, dots, squares or blank, and how big the page is. Notes stay on the outer edge (mirrored on backs), and optional Cornell headings add "Questions" beside and "Summary" below.
-- **1 per side**: full size, just selected and trimmed.
+| Layout | Description | Good for |
+| --- | --- | --- |
+| **Booklet** | Saddle-stitch imposition; fold each session in half and staple | Textbooks, long chapters |
+| **Pocket book** | 4 quarter-pages per side; cut once across the middle, stack, fold | Compact text notes |
+| **Cut and stack** | 2 pages per side; cut the stack in half and stack piles (no folding) | Loose-leaf handouts |
+| **2 / 4 / 6 per side** | Standard N-up grid in reading order | Papers (2), lecture slides (4 / 6) |
+| **Page and notes** | One page per side with ruled lines beside it | Annotating readings |
+| **Notes sheet** | Customisable note area (beside, below, or both; lines/dots/squares/blank; optional Cornell headings) | Structured study notes |
+| **Flash cards** | 4, 8, 10, or 12 cards per sheet with backs aligned behind fronts | Spaced repetition decks |
+| **1 per side** | Full-size pages, margin-trimmed and split into sessions | Clean reprints |
 
-For spiral or punch binding, set a binding margin (1 per side, 2/4/6 per side, page and notes, notes sheet, cut and stack). It adds space on the left of fronts and the right of backs.
+## Features
 
-## Writing flash cards
+- **Inputs:** PDFs (copied as vectors, no rasterisation), images (JPG/PNG/WebP/HEIC in Safari, with optional shadow-removal cleanup), and `.txt` / `.md` files (typeset to exact point size; supports Devanagari and other non-Latin scripts). Multiple files merge in filename order.
+- **Interactive 3D preview:** Drag to orbit sheets in 3D, click to flip front/back along the active printer flip edge, slide **Fold** in Booklet mode to check the crease, or switch to **Flat Spread** and step through every sheet.
+- **Paper & margins:** A4, A5, A3, B5, US Letter, and US Legal; automatic margin trimming (uniform or per-page); fold gutter and spiral/punch binding margins.
+- **Study tools:** Split long PDFs into independent print sessions, append an active-recall page with review checkboxes to each session, and preview/export in Black & white.
+- **Single-file app:** Everything lives in `index.html`. Works offline once loaded.
 
-Put cards in a .txt or .md file with an empty line between cards:
+## Flash card syntax
 
-```
+Write cards in a `.txt` or `.md` file separated by blank lines:
+
+```text
 Q: Where do the light reactions happen?
 A: In the thylakoid membranes.
 
@@ -39,39 +49,38 @@ Happens in the matrix
 - makes NADH and FADH2
 
 Water splits at photosystem II
-Oxygen is a by-product
 ```
 
-- `Q:` and `A:` make a question card.
-- `keyword :: meaning` makes a keyword card.
-- A line of `---` splits the front from the back.
-- Anything else is a note card with no back.
-- Text is sized to fill each card. PDF pages and photos can also be cards, one per card or paired as front and back.
+- `Q:` / `A:` — question front, answer back
+- `term :: definition` — keyword front, meaning back
+- `---` — splits front from back
+- Anything else — front-only note card
 
-## Study features
+PDFs and photos can also be used as flash cards (one page per card, or paired front/back).
 
-- **Sessions**: split a PDF into chunks that each start on a fresh sheet, so you can print one at a time.
-- **Recall page**: added at the end of each session, for writing what you remember before checking, with review boxes for spaced practice.
-- **Margin trimming**: removes empty margins so text prints larger.
-- **Black and white preview**: converts the output PDF to greyscale so you can preview how coloured diagrams and highlights will look in monochrome.
+## Printing
 
-## Print studio & preview
+1. Keep **Duplex flip edge** in Pustika matched to your print dialog (**Long edge** by default).
+2. In the print dialog, select **Portrait**, **Actual size (100%)**, and the same **Paper size** you chose in Pustika.
+3. Sideways layouts (like Booklet or 2 per side) will look rotated in the PDF preview—this is intentional so your printer doesn't auto-rotate them.
 
-- **Interactive 3D Stage**: drag to orbit sheets in 3D, click to flip front/back along your chosen printer flip edge, and slide **Fold** in Booklet mode to inspect the hinged 3D fold crease. Switch to **Flat Spread** anytime, and step through every sheet in the document.
-- **Paper sizes**: A4, A5, A3, B5, US Letter, and US Legal.
-- **Themes**: 9 built-in Light and Dark studio themes (*Quiet Luxury*, *Kyoto Washi*, *Oxford Library*, *Terracotta Atelier*, *Lush Forest*, *Espresso & Brass*, *Blueprint*, *Blue Eclipse*, and *Gothic Noir*).
-- **Full-window drag and drop**: drop PDFs, photos, or text/Markdown files anywhere on the page.
+## Running locally
 
-## Publish on GitHub Pages
+No build step or dependencies to install:
 
-1. Create a new public repository on GitHub, for example `pustika`.
-2. Upload `index.html` (and this README) to the repository.
-3. Go to **Settings > Pages**, set the source to **Deploy from a branch**, pick `main` and `/ (root)`, and save.
-4. After a minute the app is live at `https://<your-username>.github.io/pustika/`.
+```bash
+git clone https://github.com/shubh0614/Pustika.git
+cd Pustika
+python3 -m http.server 8000
+```
 
-## Printing tips
+Open `http://localhost:8000` in your browser.
 
-- Print double-sided in **Portrait** with the flip setting you chose in the app (**long edge** by default — Pustika pre-rotates sideways layouts and backs onto upright sheets so you never have to change printer settings between layouts).
-- Keep the paper size the same as in the app, and print at actual size (100%).
+## Built with
 
-Built with [pdf-lib](https://pdf-lib.js.org/) and [PDF.js](https://mozilla.github.io/pdf.js/).
+- [pdf-lib](https://pdf-lib.js.org/) — PDF creation and vector page embedding
+- [PDF.js](https://mozilla.github.io/pdf.js/) — margin measurement and output thumbnails
+
+## License
+
+[GNU General Public License v2.0](LICENSE)
