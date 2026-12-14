@@ -267,9 +267,9 @@
     /* Full-Viewport App Shell */
     .app {
       display: grid;
-      grid-template-rows: 52px minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
       height: 100vh;
-      width: 100vw;
+      width: 100%;
       overflow: hidden
     }
 
@@ -279,7 +279,8 @@
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 12px;
-      padding: 0 18px;
+      min-height: 52px;
+      padding: 6px 18px;
       background: var(--bg);
       border-bottom: 1px solid var(--line);
       z-index: 10;
@@ -1772,47 +1773,163 @@
 
     /* Responsive Mobile Stack */
     @media (max-width:960px) {
+      html,
       body {
-        overflow: auto
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
       }
 
       .app {
         height: auto;
-        min-height: 100vh;
-        overflow: visible
+        min-height: 100dvh;
+        overflow: visible;
       }
 
       .workbench {
         grid-template-columns: 1fr;
-        height: auto
+        height: auto;
       }
 
       .inspector {
         border-right: 0;
         border-bottom: 1px solid var(--line);
-        overflow: visible
+        overflow: visible;
       }
 
       .stage-col {
-        min-height: 520px
+        min-height: 0;
+        overflow: visible;
       }
 
       .canvas-body {
-        padding: 20px 16px
+        padding: 18px 14px;
+        overflow: visible;
       }
 
       .dock {
         flex-direction: column;
         align-items: stretch;
-        gap: 10px
+        gap: 12px;
+        padding: 14px 16px max(18px, env(safe-area-inset-bottom));
       }
 
       .dock-cta {
-        justify-content: space-between
+        justify-content: space-between;
       }
 
       .summary {
-        white-space: normal
+        white-space: normal;
+      }
+    }
+
+    @media (max-width:680px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+        row-gap: 10px;
+        column-gap: 8px;
+        padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      }
+
+      .brand {
+        gap: 7px;
+      }
+
+      .mode-switch {
+        grid-column: 1 / -1;
+        order: 3;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+
+      .mode-switch button {
+        justify-content: center;
+        white-space: nowrap;
+        padding: 8px 10px;
+      }
+
+      .top-actions {
+        gap: 6px;
+      }
+
+      .theme-trigger {
+        padding: 6px 8px;
+      }
+
+      .theme-pop {
+        max-width: calc(100vw - 24px);
+      }
+
+      .sec {
+        padding: 14px;
+      }
+
+      .canvas-bar {
+        padding: 10px 14px;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      .spec-pills {
+        gap: 10px;
+        font-size: .7rem;
+        flex-wrap: wrap;
+      }
+
+      .stage3d-scene {
+        height: auto;
+        min-height: 270px;
+        padding: 26px 0 30px;
+      }
+
+      .stage3d-bar {
+        width: 100%;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .stage3d-bar .sep {
+        display: none;
+      }
+
+      .stage3d-hint {
+        text-align: center;
+        line-height: 1.4;
+      }
+
+      .dock-cta {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .status {
+        text-align: center;
+      }
+
+      #go {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .result {
+        max-height: none;
+        padding: 14px;
+      }
+
+      .result .btns {
+        width: 100%;
+      }
+
+      .result .btns>* {
+        flex: 1 1 auto;
+      }
+
+      input[type=text],
+      input[type=number],
+      select {
+        font-size: 16px;
       }
     }
 
@@ -3306,7 +3423,8 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       const flipAxisX = !plan.singleSided && ((land && edge === 'long') || (!land && edge === 'short'));
       if (S.viewMode === '3d') {
         const isBooklet = o.layout === 'booklet' && !!back;
-        const maxW = land ? 440 : 280, maxH = 310;
+        const vw = window.innerWidth || 1024;
+        const maxW = Math.min(vw - 56, land ? 440 : 280), maxH = vw < 680 ? 250 : 310;
         const scBox = Math.min(maxW / front.w, maxH / front.h);
         const boxW = Math.round(front.w * scBox);
         const boxH = Math.round(front.h * scBox);
@@ -4152,6 +4270,12 @@ Oxygen is a by-product
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length && !e.target.closest('#drop')) {
         addFiles(e.dataTransfer.files, true);
       }
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => updatePreview(), 150);
     });
 
     loadSettings();
