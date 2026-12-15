@@ -3507,7 +3507,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       $('nsSideField').hidden = $('nsSideHint').hidden = o.nsPlace === 'below';
       $('bindField').hidden = !bindable; $('bindHint').hidden = !bindable;
       $('cardPanel').hidden = !isCards;
-      $('chapterBox').hidden = isCards || (!S.chapters.length && !S.chaptersScanning);
+      $('chapterBox').hidden = isCards || !S.srcDoc || !S.info || S.info.length < 2;
       $('splitRow').hidden = isCards; $('recallRow').hidden = isCards;
       $('pagesTitle').textContent = isCards ? 'Cards to print' : 'Pages and study sessions';
       $('pagesHint').textContent = isCards ? 'Leave empty to print every card, or pick some by number, like 1-24.' : 'Print a session, study it, then print the next. Short sessions keep each stack small enough to finish.';
@@ -4094,10 +4094,33 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
     // ---------- Chapter Detector (PDF Outlines + Text Heading Scan) ----------
 
     let chapterToken = 0;
-    const CHAP_HEAD_RE = /^(?:chapter|unit|lesson|module|part|section|topic|अध्याय|पाठ)\s*[-:.]?\s*(?:\d{1,3}|[ivxlcdm]{1,6}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/i;
+    const CHAP_NUM = '(?:\\d{1,3}|[ivxlcdm]{1,6}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)';
+    const CHAP_HEAD_RE = new RegExp(`^(chapter|unit|lesson|module|part|section|topic|अध्याय|पाठ)\\s*[-:.]?\\s*(${CHAP_NUM})\\b`, 'i');
+    // Handles tracked/letter-spaced PDF headings like "Cha p te r O ne" -> "ChapterOne"
+    const CHAP_COMPACT_RE = new RegExp(`^(chapter|unit|lesson|module|part|section|topic|अध्याय|पाठ)[-:.]?(${CHAP_NUM})(?:$|[-:.])`, 'i');
+
+    function matchChapterHeading(text) {
+      const m1 = text.match(CHAP_HEAD_RE);
+      if (m1) return { kind: m1[1], num: m1[2], key: (m1[1] + ':' + m1[2]).toLowerCase(), rest: text.slice(m1[0].length).replace(/^[\s\-:.]+/, '') };
+      const compact = text.replace(/\s+/g, '');
+      const m2 = compact.match(CHAP_COMPACT_RE);
+      if (m2) {
+        const kind = m2[1][0].toUpperCase() + m2[1].slice(1).toLowerCase();
+        const num = /^[a-z]+$/i.test(m2[2]) && !/^[ivxlcdm]+$/i.test(m2[2])
+          ? m2[2][0].toUpperCase() + m2[2].slice(1).toLowerCase()
+          : m2[2].toUpperCase();
+        return { kind, num, key: (m2[1] + ':' + m2[2]).toLowerCase(), rest: '' };
+      }
+      return null;
+    }
+
+    function fixTrackedCaps(str) {
+      // Collapse stray single-letter kerning splits like "C O NSTITUTIO N:" -> "CONSTITUTION:"
+      return str.replace(/\b([A-Z])\s+(?=[A-Z]{2,})/g, '$1').replace(/([A-Z]{2,})\s+([A-Z])\b(?![a-z])/g, '$1$2');
+    }
 
     function cleanChapterTitle(str) {
-      let s = (str || '').replace(/\s+/g, ' ').trim();
+      let s = fixTrackedCaps((str || '').replace(/\s+/g, ' ').trim());
       if (!s) return '';
       // Convert ALL-CAPS subtitles to Title Case for readability
       const letters = s.replace(/[^A-Za-z]/g, '');
@@ -4194,7 +4217,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
 
         // 2. Fallback: scan text headings (handles NCERT & other bookmark-less textbooks)
         if (!found.length) {
-          const hits = [];
+          const hits = [], seenKeys = new Set();
           for (let p = 1; p <= totalPages; p++) {
             if (token !== chapterToken) return;
             try {
@@ -4203,19 +4226,26 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
               page.cleanup();
               const { lines, bodySize } = extractTextLines(tc);
               // Skip Table of Contents pages (pages mentioning 2+ different chapter headings)
-              const allMatches = lines.filter(l => CHAP_HEAD_RE.test(l.text));
-              if (allMatches.length >= 2) continue;
-              const minSize = Math.max(12.5, bodySize * 1.15);
+              const allMatches = lines.map(l => matchChapterHeading(l.text)).filter(Boolean);
+              if (new Set(allMatches.map(m => m.key)).size >= 2) continue;
+              const minSize = Math.max(11.5, bodySize * 1.12);
               const isCoverLike = lines.length <= 8;
-              const idx = lines.findIndex(l => (l.size >= minSize || (isCoverLike && l.size >= 14)) && CHAP_HEAD_RE.test(l.text));
-              if (idx >= 0) {
+              let idx = -1, hit = null;
+              for (let li = 0; li < lines.length; li++) {
+                const l = lines[li];
+                if (!(l.size >= minSize || (isCoverLike && l.size >= 13))) continue;
+                const m = matchChapterHeading(l.text);
+                if (m && !seenKeys.has(m.key)) { idx = li; hit = m; break; }
+              }
+              if (idx >= 0 && hit) {
+                seenKeys.add(hit.key);
                 const head = lines[idx];
-                let title = cleanChapterTitle(head.text);
-                if (title.length < 24) {
+                let title = hit.rest ? cleanChapterTitle(`${hit.kind} ${hit.num} — ${cleanChapterTitle(hit.rest)}`) : `${hit.kind} ${hit.num}`;
+                if (!hit.rest) {
                   const sub = [];
                   for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
                     const nxt = lines[j];
-                    if ((nxt.size >= Math.max(11.5, bodySize * 1.1) || (isCoverLike && nxt.size >= 13)) && (head.y - nxt.y) <= head.size * 5.5 && nxt.text.length <= 70) {
+                    if ((nxt.size >= Math.max(11.5, bodySize * 1.1) || (isCoverLike && nxt.size >= 13)) && (head.y - nxt.y) <= head.size * 6 && nxt.text.length <= 70) {
                       sub.push(nxt.text);
                     } else if (sub.length) break;
                   }
@@ -4224,7 +4254,11 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
                 hits.push({ title, start: p });
               }
             } catch (e) { }
-            if (p % 8 === 0) await tick();
+            if (p % 10 === 0) {
+              const el = $('chapterList').querySelector('.chap-scanning');
+              if (el) el.textContent = `Scanning for chapters… (${p} / ${totalPages})`;
+              await tick();
+            }
           }
           if (token !== chapterToken) return;
           if (hits.length) {
@@ -4245,7 +4279,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
     function renderChapters() {
       const box = $('chapterBox'), list = $('chapterList'), title = $('chapterTitle'), clr = $('chapterClear');
       const isCards = readOpts().layout === 'cards';
-      if (isCards || (!S.chapters.length && !S.chaptersScanning)) {
+      if (isCards || !S.srcDoc || !S.info || S.info.length < 2) {
         box.hidden = true;
         list.innerHTML = '';
         return;
@@ -4255,6 +4289,12 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         title.textContent = 'Chapters';
         clr.hidden = true;
         list.innerHTML = '<div class="chap-scanning">Scanning for chapters…</div>';
+        return;
+      }
+      if (!S.chapters.length) {
+        title.textContent = 'Chapters';
+        clr.hidden = true;
+        list.innerHTML = '<div class="chap-scanning">No chapters detected — use page range below.</div>';
         return;
       }
       const selCount = S.selectedChapters.size;
