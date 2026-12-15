@@ -1773,6 +1773,7 @@
 
     /* Responsive Mobile Stack */
     @media (max-width:960px) {
+
       html,
       body {
         height: auto;
@@ -3953,6 +3954,47 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       showFileInfo(); updatePreview();
     }
 
+    // Detects symmetric pre-press corner crop marks (e.g. NCERT/InDesign PDFs) in the outer 14%
+    // of a page and returns the inner safe bounds excluding them.
+    function stripCornerMarks(ink, width, height) {
+      const mx = Math.floor(width * 0.14), my = Math.floor(height * 0.14);
+      const scanEdge = (limit, isHoriz, fromEnd) => {
+        const span = isHoriz ? width : height;
+        const corner = isHoriz ? mx : my;
+        let sawA = false, sawB = false, inkCount = 0, area = 0, bestCut = 0, gapRun = 0;
+        for (let step = 0; step < limit; step++) {
+          const i = fromEnd ? (isHoriz ? height - 1 - step : width - 1 - step) : step;
+          let midInk = false, aInk = false, bInk = false, lineInk = 0;
+          for (let j = 0; j < span; j++) {
+            const v = isHoriz ? ink[i * width + j] : ink[j * width + i];
+            if (!v) continue;
+            lineInk++;
+            if (j < corner) aInk = true;
+            else if (j >= span - corner) bInk = true;
+            else { midInk = true; break; }
+          }
+          if (midInk) break;
+          if (aInk) sawA = true;
+          if (bInk) sawB = true;
+          inkCount += lineInk;
+          area += corner * 2;
+          if (lineInk === 0) {
+            gapRun++;
+            if (gapRun >= 2 && sawA && sawB && area > 0 && inkCount / area < 0.2) bestCut = step + 1;
+          } else {
+            gapRun = 0;
+          }
+        }
+        return bestCut;
+      };
+      const top = scanEdge(my, true, false);
+      const bottom = scanEdge(my, true, true);
+      const left = scanEdge(mx, false, false);
+      const right = scanEdge(mx, false, true);
+      if (!((top > 0 && bottom > 0) || (left > 0 && right > 0))) return null;
+      return { x0: left, x1: width - 1 - right, y0: top, y1: height - 1 - bottom };
+    }
+
     // Finds the inked area of each page by rendering it small and scanning for non-white pixels.
     async function measureTrims(indices, o) {
       const raw = {}, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -3966,10 +4008,15 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
         const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const rows = new Uint32Array(height), cols = new Uint32Array(width);
+        const ink = new Uint8Array(width * height);
         for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
           const p = (y * width + x) * 4;
-          if (Math.min(data[p], data[p + 1], data[p + 2]) < 215) { rows[y]++; cols[x]++; }
+          if (Math.min(data[p], data[p + 1], data[p + 2]) < 215) ink[y * width + x] = 1;
+        }
+        const safe = stripCornerMarks(ink, width, height) || { x0: 0, x1: width - 1, y0: 0, y1: height - 1 };
+        const rows = new Uint32Array(height), cols = new Uint32Array(width);
+        for (let y = safe.y0; y <= safe.y1; y++) for (let x = safe.x0; x <= safe.x1; x++) {
+          if (ink[y * width + x]) { rows[y]++; cols[x]++; }
         }
         const minR = Math.max(1, Math.floor(width * 0.004)), minC = Math.max(1, Math.floor(height * 0.004));
         let y0 = rows.findIndex(v => v >= minR), x0 = cols.findIndex(v => v >= minC);
@@ -4001,20 +4048,48 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       return trims;
     }
 
+    let thumbGen = 0;
     async function renderThumbs(bytes, singleSided) {
+      const gen = ++thumbGen;
       const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
-      const n = Math.min(4, doc.numPages), wrap = $('thumbs');
+      if (gen !== thumbGen) { doc.destroy(); return; }
+      const wrap = $('thumbs');
       wrap.innerHTML = '';
-      for (let p = 1; p <= n; p++) {
-        const page = await doc.getPage(p), vp1 = page.getViewport({ scale: 1 });
-        const vp = page.getViewport({ scale: 360 / Math.max(vp1.width, vp1.height) });
-        const fig = document.createElement('figure'), c = document.createElement('canvas');
-        c.width = vp.width; c.height = vp.height;
-        fig.append(c); const cap = document.createElement('figcaption');
-        cap.textContent = singleSided ? `Sheet ${p}` : `Sheet ${Math.ceil(p / 2)} ${p % 2 ? 'front' : 'back'}`; fig.append(cap); wrap.append(fig);
-        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      const initialLimit = 16; // Show up to 8 duplex sheets immediately
+      let rendered = 0;
+      const renderBatch = async (toPage) => {
+        const end = Math.min(toPage, doc.numPages);
+        for (let p = rendered + 1; p <= end; p++) {
+          if (gen !== thumbGen) { doc.destroy(); return; }
+          const page = await doc.getPage(p), vp1 = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: 360 / Math.max(vp1.width, vp1.height) });
+          const fig = document.createElement('figure'), c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height;
+          fig.append(c); const cap = document.createElement('figcaption');
+          cap.textContent = singleSided ? `Sheet ${p}` : `Sheet ${Math.ceil(p / 2)} ${p % 2 ? 'front' : 'back'}`;
+          fig.append(cap); wrap.append(fig);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          page.cleanup();
+          rendered = p;
+        }
+        if (rendered >= doc.numPages) doc.destroy();
+      };
+      await renderBatch(initialLimit);
+      if (gen === thumbGen && rendered < doc.numPages) {
+        const remPages = doc.numPages - rendered;
+        const remSheets = singleSided ? remPages : Math.ceil(remPages / 2);
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'secondary small';
+        moreBtn.style.gridColumn = '1 / -1';
+        moreBtn.style.justifySelf = 'start';
+        moreBtn.textContent = `Show remaining ${remSheets} sheet${remSheets === 1 ? '' : 's'} (${remPages} sides)`;
+        moreBtn.onclick = async () => {
+          moreBtn.remove();
+          await renderBatch(doc.numPages);
+        };
+        wrap.append(moreBtn);
       }
-      doc.destroy();
     }
 
     async function generate() {
