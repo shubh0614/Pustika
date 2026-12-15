@@ -678,6 +678,130 @@
       margin-top: 8px
     }
 
+    /* Chapter Detector List */
+    .chap-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .chap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .chap-clear {
+      font: 500 .72rem/1 var(--mono);
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .chap-clear:hover {
+      background: var(--accent-soft);
+    }
+
+    .chap-list {
+      max-height: 176px;
+      overflow-y: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .chap-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .chap-list::-webkit-scrollbar-thumb {
+      background: var(--line-strong);
+      border-radius: 99px;
+    }
+
+    .chap-item {
+      display: grid;
+      grid-template-columns: 15px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-bottom: 1px solid var(--line);
+      font-size: .78rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background .1s;
+    }
+
+    .chap-item:last-child {
+      border-bottom: 0;
+    }
+
+    .chap-item:hover {
+      background: var(--surface);
+    }
+
+    .chap-item.selected {
+      background: var(--accent-soft);
+    }
+
+    .chap-item input[type=checkbox] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      border-radius: 3.5px;
+      background: var(--bg);
+      border: 1.5px solid var(--line-strong);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chap-item input[type=checkbox]:checked {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .chap-item input[type=checkbox]:checked::after {
+      content: "";
+      position: absolute;
+      left: 3.5px;
+      top: 0.8px;
+      width: 4px;
+      height: 7.5px;
+      border: solid var(--bg);
+      border-width: 0 1.6px 1.6px 0;
+      transform: rotate(42deg);
+    }
+
+    .chap-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .chap-pages {
+      font: 400 .7rem/1 var(--mono);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .chap-scanning {
+      padding: 8px 10px;
+      font: 400 .74rem/1.3 var(--mono);
+      color: var(--muted);
+    }
+
     #addLabel {
       position: relative;
       overflow: hidden
@@ -2180,6 +2304,13 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           <div class="sec-title"><span id="pagesTitle">04 · Pages &amp; sessions</span></div>
           <div class="fields">
             <p class="hint" id="pagesHint">Print one study session at a time to keep stacks manageable.</p>
+            <div class="chap-box" id="chapterBox" hidden>
+              <div class="chap-head">
+                <span id="chapterTitle">Chapters</span>
+                <button type="button" class="chap-clear" id="chapterClear" hidden>All pages</button>
+              </div>
+              <div class="chap-list" id="chapterList"></div>
+            </div>
             <label class="f stack"><span id="rangeLabel">Pages to print</span>
               <input type="text" id="range" placeholder="All pages, or e.g. 1-20, 25, 40-" autocomplete="off">
             </label>
@@ -3186,7 +3317,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const $ = id => document.getElementById(id);
-    const S = { name: '', entries: [], skipped: [], nextId: 0, srcDoc: null, pdfjs: null, info: null, url: null, sources: null, noTrim: new Set(), warnings: [], builtKey: null, building: null, buildError: null };
+    const S = { name: '', entries: [], skipped: [], nextId: 0, srcDoc: null, pdfjs: null, info: null, url: null, sources: null, noTrim: new Set(), warnings: [], builtKey: null, building: null, buildError: null, chapters: [], selectedChapters: new Set(), chaptersScanning: false };
     const SETTINGS_KEY = 'pustika-settings-v1', OLD_SETTINGS_KEY = 'foldwise-settings-v1';
 
     // Layout tiles
@@ -3376,6 +3507,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       $('nsSideField').hidden = $('nsSideHint').hidden = o.nsPlace === 'below';
       $('bindField').hidden = !bindable; $('bindHint').hidden = !bindable;
       $('cardPanel').hidden = !isCards;
+      $('chapterBox').hidden = isCards || (!S.chapters.length && !S.chaptersScanning);
       $('splitRow').hidden = isCards; $('recallRow').hidden = isCards;
       $('pagesTitle').textContent = isCards ? 'Cards to print' : 'Pages and study sessions';
       $('pagesHint').textContent = isCards ? 'Leave empty to print every card, or pick some by number, like 1-24.' : 'Print a session, study it, then print the next. Short sessions keep each stack small enough to finish.';
@@ -3885,6 +4017,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           if (S.pdfjs) S.pdfjs.destroy();
           Object.assign(S, { srcDoc: r.doc, pdfjs, info: pageInfoFromDoc(r.doc), sources: r.sources, noTrim: r.noTrim, warnings: r.warnings, cards: r.cards, builtKey: key, failedKey: null, buildError: null });
           showFileInfo();
+          if (S.info.length >= 2) detectChaptersAsync(pdfjs, S.info.length);
           return true;
         } catch (e) {
           console.error(e);
@@ -3939,7 +4072,9 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       const first = S.entries[0];
       S.name = !first ? '' : first.name.replace(/\.[^.]+$/, '') + (S.entries.length > 1 ? '-combined' : '');
       $('range').value = '';
-      Object.assign(S, { srcDoc: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, buildError: null, warnings: [] });
+      chapterToken++;
+      Object.assign(S, { srcDoc: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, buildError: null, warnings: [], chapters: [], selectedChapters: new Set(), chaptersScanning: false });
+      renderChapters();
       showFileInfo();
       if (!S.entries.length) { updatePreview(); setStatus('None of these files can be used. Choose a PDF, photos, or text files.', true); return; }
       await ensureSource();
@@ -3947,11 +4082,207 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
 
     function startOver() {
       buildToken++;
+      chapterToken++;
       if (S.pdfjs) S.pdfjs.destroy();
-      Object.assign(S, { entries: [], skipped: [], srcDoc: null, pdfjs: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, building: null, buildError: null, warnings: [] });
+      Object.assign(S, { entries: [], skipped: [], srcDoc: null, pdfjs: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, building: null, buildError: null, warnings: [], chapters: [], selectedChapters: new Set(), chaptersScanning: false });
       $('file').value = ''; $('fileAdd').value = ''; $('range').value = '';
       $('result').hidden = true;
+      renderChapters();
       showFileInfo(); updatePreview();
+    }
+
+    // ---------- Chapter Detector (PDF Outlines + Text Heading Scan) ----------
+
+    let chapterToken = 0;
+    const CHAP_HEAD_RE = /^(?:chapter|unit|lesson|module|part|section|topic|अध्याय|पाठ)\s*[-:.]?\s*(?:\d{1,3}|[ivxlcdm]{1,6}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/i;
+
+    function cleanChapterTitle(str) {
+      let s = (str || '').replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      // Convert ALL-CAPS subtitles to Title Case for readability
+      const letters = s.replace(/[^A-Za-z]/g, '');
+      if (letters.length >= 6 && letters === letters.toUpperCase()) {
+        s = s.toLowerCase().replace(/(^|[\s\-:(\/])([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+      }
+      return s.length > 64 ? s.slice(0, 62).trimEnd() + '…' : s;
+    }
+
+    function extractTextLines(tc) {
+      const items = [];
+      for (const it of tc.items || []) {
+        if (!it.str || !it.str.trim()) continue;
+        const tr = it.transform || [10, 0, 0, 10, 0, 0];
+        if (Math.abs(tr[0]) < Math.abs(tr[1])) continue; // skip vertical rotated captions
+        const size = Math.hypot(tr[0], tr[1]) || it.height || 10;
+        items.push({ str: it.str, x: tr[4], y: tr[5], w: it.width || 0, size });
+      }
+      if (!items.length) return { lines: [], bodySize: 10 };
+      // Character-weighted median font size so kerned headings don't skew bodySize
+      const sizeHist = new Map();
+      let totalChars = 0;
+      for (const it of items) {
+        const len = it.str.trim().length, sz = Math.round(it.size * 2) / 2;
+        sizeHist.set(sz, (sizeHist.get(sz) || 0) + len);
+        totalChars += len;
+      }
+      let acc = 0, bodySize = 10;
+      for (const [sz, cnt] of [...sizeHist.entries()].sort((a, b) => a[0] - b[0])) {
+        acc += cnt;
+        if (acc >= totalChars * 0.5) { bodySize = sz; break; }
+      }
+      const lines = [];
+      for (const it of items) {
+        let line = lines.find(l => Math.abs(l.y - it.y) <= Math.max(3, Math.min(l.size, it.size) * 0.45));
+        if (!line) { line = { y: it.y, size: it.size, items: [] }; lines.push(line); }
+        line.items.push(it);
+        if (it.size > line.size) line.size = it.size;
+      }
+      lines.sort((a, b) => b.y - a.y);
+      for (const l of lines) {
+        l.items.sort((a, b) => a.x - b.x);
+        let text = '';
+        for (let k = 0; k < l.items.length; k++) {
+          const cur = l.items[k], prev = l.items[k - 1];
+          if (prev) {
+            const gap = cur.x - (prev.x + prev.w);
+            const needSpace = !text.endsWith(' ') && !cur.str.startsWith(' ') && gap > Math.max(1.2, l.size * 0.2);
+            if (needSpace) text += ' ';
+          }
+          text += cur.str;
+        }
+        l.text = text.replace(/\s+/g, ' ').trim();
+      }
+      return { lines: lines.filter(l => l.text), bodySize };
+    }
+
+    async function extractOutlineChapters(pdfjs, totalPages) {
+      let outline;
+      try { outline = await pdfjs.getOutline(); } catch (e) { return []; }
+      if (!outline || !outline.length) return [];
+      let items = outline;
+      if (items.length === 1 && items[0].items && items[0].items.length >= 2) items = items[0].items;
+      const raw = [];
+      for (const item of items) {
+        if (!item.title || !item.dest) continue;
+        try {
+          const dest = typeof item.dest === 'string' ? await pdfjs.getDestination(item.dest) : item.dest;
+          if (!Array.isArray(dest) || !dest[0]) continue;
+          const idx = await pdfjs.getPageIndex(dest[0]);
+          const start = idx + 1;
+          if (start >= 1 && start <= totalPages) raw.push({ title: cleanChapterTitle(item.title), start });
+        } catch (e) { }
+      }
+      if (raw.length < 2) return [];
+      raw.sort((a, b) => a.start - b.start);
+      const dedup = [];
+      for (const c of raw) {
+        if (!dedup.length || dedup[dedup.length - 1].start !== c.start) dedup.push(c);
+      }
+      return dedup.map((c, k) => ({ ...c, end: k + 1 < dedup.length ? dedup[k + 1].start - 1 : totalPages }));
+    }
+
+    async function detectChaptersAsync(pdfjs, totalPages) {
+      const token = ++chapterToken;
+      S.chapters = [];
+      S.selectedChapters = new Set();
+      S.chaptersScanning = true;
+      renderChapters();
+      try {
+        // 1. Try built-in PDF bookmarks first (instant)
+        let found = await extractOutlineChapters(pdfjs, totalPages);
+        if (token !== chapterToken) return;
+
+        // 2. Fallback: scan text headings (handles NCERT & other bookmark-less textbooks)
+        if (!found.length) {
+          const hits = [];
+          for (let p = 1; p <= totalPages; p++) {
+            if (token !== chapterToken) return;
+            try {
+              const page = await pdfjs.getPage(p);
+              const tc = await page.getTextContent();
+              page.cleanup();
+              const { lines, bodySize } = extractTextLines(tc);
+              // Skip Table of Contents pages (pages mentioning 2+ different chapter headings)
+              const allMatches = lines.filter(l => CHAP_HEAD_RE.test(l.text));
+              if (allMatches.length >= 2) continue;
+              const minSize = Math.max(12.5, bodySize * 1.15);
+              const isCoverLike = lines.length <= 8;
+              const idx = lines.findIndex(l => (l.size >= minSize || (isCoverLike && l.size >= 14)) && CHAP_HEAD_RE.test(l.text));
+              if (idx >= 0) {
+                const head = lines[idx];
+                let title = cleanChapterTitle(head.text);
+                if (title.length < 24) {
+                  const sub = [];
+                  for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
+                    const nxt = lines[j];
+                    if ((nxt.size >= Math.max(11.5, bodySize * 1.1) || (isCoverLike && nxt.size >= 13)) && (head.y - nxt.y) <= head.size * 5.5 && nxt.text.length <= 70) {
+                      sub.push(nxt.text);
+                    } else if (sub.length) break;
+                  }
+                  if (sub.length) title = cleanChapterTitle(`${title} — ${cleanChapterTitle(sub.join(' '))}`);
+                }
+                hits.push({ title, start: p });
+              }
+            } catch (e) { }
+            if (p % 8 === 0) await tick();
+          }
+          if (token !== chapterToken) return;
+          if (hits.length) {
+            found = hits.map((c, k) => ({ ...c, end: k + 1 < hits.length ? hits[k + 1].start - 1 : totalPages }));
+          }
+        }
+        if (token !== chapterToken) return;
+        S.chapters = found;
+      } finally {
+        if (token === chapterToken) {
+          S.chaptersScanning = false;
+          renderChapters();
+          updatePreview();
+        }
+      }
+    }
+
+    function renderChapters() {
+      const box = $('chapterBox'), list = $('chapterList'), title = $('chapterTitle'), clr = $('chapterClear');
+      const isCards = readOpts().layout === 'cards';
+      if (isCards || (!S.chapters.length && !S.chaptersScanning)) {
+        box.hidden = true;
+        list.innerHTML = '';
+        return;
+      }
+      box.hidden = false;
+      if (S.chaptersScanning && !S.chapters.length) {
+        title.textContent = 'Chapters';
+        clr.hidden = true;
+        list.innerHTML = '<div class="chap-scanning">Scanning for chapters…</div>';
+        return;
+      }
+      const selCount = S.selectedChapters.size;
+      title.textContent = selCount ? `Chapters (${selCount} of ${S.chapters.length} selected)` : `Chapters (${S.chapters.length} detected)`;
+      clr.hidden = selCount === 0;
+      list.innerHTML = S.chapters.map((c, idx) => {
+        const checked = S.selectedChapters.has(idx);
+        const span = c.start === c.end ? `p. ${c.start}` : `p. ${c.start}–${c.end}`;
+        return `<label class="chap-item${checked ? ' selected' : ''}"><input type="checkbox" data-chap="${idx}"${checked ? ' checked' : ''}><span class="chap-name" title="${esc(c.title)}">${esc(c.title)}</span><span class="chap-pages">${span}</span></label>`;
+      }).join('');
+    }
+
+    function applyChapterSelection() {
+      if (!S.selectedChapters.size) {
+        $('range').value = '';
+      } else {
+        const picked = [...S.selectedChapters].sort((a, b) => a - b).map(i => S.chapters[i]);
+        // Merge contiguous chapter ranges cleanly
+        const merged = [];
+        for (const c of picked) {
+          const prev = merged[merged.length - 1];
+          if (prev && c.start <= prev.end + 1) prev.end = Math.max(prev.end, c.end);
+          else merged.push({ start: c.start, end: c.end });
+        }
+        $('range').value = merged.map(r => r.start === r.end ? `${r.start}` : `${r.start}-${r.end}`).join(', ');
+      }
+      renderChapters();
+      updatePreview();
     }
 
     // Detects symmetric pre-press corner crop marks (e.g. NCERT/InDesign PDFs) in the outer 14%
@@ -4216,6 +4547,27 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
     $('fileAdd').addEventListener('change', e => { addFiles(e.target.files, false); e.target.value = ''; });
     $('addLabel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileAdd').click(); } });
     $('clear').addEventListener('click', startOver);
+    $('chapterList').addEventListener('change', e => {
+      const cb = e.target.closest('input[data-chap]');
+      if (!cb) return;
+      const idx = +cb.dataset.chap;
+      if (cb.checked) S.selectedChapters.add(idx);
+      else S.selectedChapters.delete(idx);
+      applyChapterSelection();
+    });
+    $('chapterClear').addEventListener('click', () => {
+      S.selectedChapters.clear();
+      applyChapterSelection();
+    });
+    $('range').addEventListener('input', () => {
+      if (!S.chapters.length) return;
+      if (!$('range').value.trim()) {
+        if (S.selectedChapters.size) { S.selectedChapters.clear(); renderChapters(); }
+      } else if (S.selectedChapters.size) {
+        S.selectedChapters.clear();
+        renderChapters();
+      }
+    });
     $('resetSettings').addEventListener('click', () => {
       try { localStorage.removeItem(SETTINGS_KEY); localStorage.removeItem(OLD_SETTINGS_KEY); } catch (e) { }
       location.reload();
