@@ -802,6 +802,92 @@
       color: var(--muted);
     }
 
+    /* Visual Page Organizer & Smart Skip */
+    .org-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .org-grid::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .org-grid::-webkit-scrollbar-thumb {
+      background: var(--line-strong);
+      border-radius: 99px;
+    }
+
+    .org-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel);
+      cursor: pointer;
+      transition: border-color .12s, opacity .12s, background .12s;
+    }
+
+    .org-tile:hover {
+      border-color: var(--accent);
+    }
+
+    .org-tile.skipped {
+      opacity: .42;
+      border-style: dashed;
+      border-color: var(--mark);
+      background: var(--surface);
+    }
+
+    .org-tile .org-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #fff;
+      border-radius: 2px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font: 600 .75rem/1 var(--mono);
+      color: var(--muted);
+    }
+
+    .org-tile .org-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .org-tile .org-num {
+      font: 500 .66rem/1 var(--mono);
+      color: var(--ink-2);
+    }
+
+    .org-tile.skipped .org-num {
+      text-decoration: line-through;
+      color: var(--mark);
+    }
+
+    .org-status {
+      font: 400 .72rem/1.35 var(--mono);
+      color: var(--muted);
+      margin: 0;
+    }
+
     #addLabel {
       position: relative;
       overflow: hidden
@@ -812,6 +898,31 @@
       opacity: 0;
       width: 1px;
       height: 1px
+    }
+
+    /* Quick Print Presets */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .preset-pill {
+      font: 500 .72rem/1 var(--body);
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: border-color .12s, background .12s, color .12s;
+    }
+
+    .preset-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
     }
 
     /* Layout Grid inside Inspector */
@@ -1626,6 +1737,172 @@
       background: linear-gradient(to right, rgba(0, 0, 0, var(--crease, .12)), transparent);
     }
 
+    /* 3D Page-Flipping Book Reader */
+    .reader-wrap {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .reader-scene {
+      width: 100%;
+      min-height: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1600px;
+      user-select: none;
+      padding: 12px 0;
+    }
+
+    .reader-book {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .18));
+    }
+
+    .reader-page {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: filter .15s;
+    }
+
+    .reader-page.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .reader-page.left {
+      border-radius: 4px 0 0 4px;
+      border-right-color: rgba(0, 0, 0, .08);
+    }
+
+    .reader-page.right {
+      border-radius: 0 4px 4px 0;
+      border-left-color: rgba(0, 0, 0, .08);
+    }
+
+    .reader-page.left::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 22px;
+      pointer-events: none;
+      background: linear-gradient(to left, rgba(0, 0, 0, .14), transparent);
+    }
+
+    .reader-page.right::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 22px;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba(0, 0, 0, .12), transparent);
+    }
+
+    .reader-page img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #fff;
+      pointer-events: none;
+    }
+
+    .reader-badge {
+      position: absolute;
+      bottom: 6px;
+      font: 500 .66rem/1 var(--mono);
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      opacity: .9;
+    }
+
+    .reader-page.left .reader-badge { left: 8px; }
+    .reader-page.right .reader-badge { right: 8px; }
+
+    .reader-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 16px;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .reader-placeholder strong {
+      font: 700 1.45rem/1.1 var(--display);
+    }
+
+    .reader-placeholder span {
+      font: 400 .7rem/1.2 var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .reader-leaf {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.25, .8, .25, 1);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .reader-leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reader-leaf-face.back {
+      transform: rotateY(180deg);
+      border-radius: 4px 0 0 4px;
+    }
+
+    .reader-leaf-face.front {
+      border-radius: 0 4px 4px 0;
+    }
+
+    .reader-leaf-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+      display: block;
+    }
+
     /* Floating 3D Control Pill */
     .stage3d-bar {
       display: flex;
@@ -1964,7 +2241,7 @@
         grid-column: 1 / -1;
         order: 3;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(3, 1fr);
         width: 100%;
       }
 
@@ -2093,6 +2370,7 @@
       <div class="mode-switch" role="group" aria-label="Preview mode">
         <button type="button" id="view3d" aria-pressed="true">3D Stage</button>
         <button type="button" id="viewSpread" aria-pressed="false">Flat Spread</button>
+        <button type="button" id="viewBook" aria-pressed="false">Read Book</button>
       </div>
 
       <div class="top-actions">
@@ -2174,6 +2452,12 @@
 
         <section class="sec">
           <div class="sec-title"><span>02 · Layout</span></div>
+          <div class="presets-bar" id="presetsBar" aria-label="Quick presets">
+            <button type="button" class="preset-pill" data-preset="ncert" title="Booklet · A4 · Eco ink · Trim · Chapter cover">NCERT Booklet</button>
+            <button type="button" class="preset-pill" data-preset="slides" title="4 per side · Dark slides to white · B&W · Trim">Dark Slides</button>
+            <button type="button" class="preset-pill" data-preset="pocket" title="Pocket book · Draft ink · Recall page · Trim">Pocket Zine</button>
+            <button type="button" class="preset-pill" data-preset="saver" title="2 per side · Eco ink · B&W · Trim">Paper Saver</button>
+          </div>
           <div class="layouts" id="layouts" role="radiogroup" aria-label="Layout"></div>
           <p class="layoutdesc" id="layoutDesc"></p>
         </section>
@@ -2351,6 +2635,18 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
             <label class="f stack"><span id="rangeLabel">Pages to print</span>
               <input type="text" id="range" placeholder="All pages, or e.g. 1-20, 25, 40-" autocomplete="off">
             </label>
+            <details class="group" id="pageOrgBox" hidden>
+              <summary><span id="pageOrgSummary">Page organizer &amp; smart skip</span></summary>
+              <div class="fields" style="gap:9px">
+                <div class="org-actions">
+                  <button type="button" class="secondary small" id="skipBlanksBtn" title="Find and skip blank or near-empty pages">Skip blanks</button>
+                  <button type="button" class="secondary small" id="skipBuildsBtn" title="Skip incremental slide builds (keep only final revealed slide)">Skip build slides</button>
+                  <button type="button" class="secondary small" id="restorePagesBtn" hidden>Restore all</button>
+                </div>
+                <p class="org-status" id="orgStatus">Click any page to skip or restore it.</p>
+                <div class="org-grid" id="pageOrgGrid"></div>
+              </div>
+            </details>
             <label class="c" id="splitRow"><input type="checkbox" id="split" checked>
               <span>Split into <input type="number" id="sessionSize" min="1" max="400" value="15"
                   aria-label="Pages per session"> page sessions</span>
@@ -3426,7 +3722,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const $ = id => document.getElementById(id);
-    const S = { name: '', entries: [], skipped: [], nextId: 0, srcDoc: null, pdfjs: null, info: null, url: null, sources: null, noTrim: new Set(), warnings: [], builtKey: null, building: null, buildError: null, chapters: [], selectedChapters: new Set(), chaptersScanning: false, pageThumbs: new Map(), showRealPages: true };
+    const S = { name: '', entries: [], skipped: [], nextId: 0, srcDoc: null, pdfjs: null, info: null, url: null, sources: null, noTrim: new Set(), warnings: [], builtKey: null, building: null, buildError: null, chapters: [], selectedChapters: new Set(), chaptersScanning: false, pageThumbs: new Map(), showRealPages: true, excludedPages: new Set(), orgLimit: 40 };
     const SETTINGS_KEY = 'pustika-settings-v1', OLD_SETTINGS_KEY = 'foldwise-settings-v1';
 
     // Layout tiles
@@ -3535,7 +3831,8 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         : S.chapters;
       return list.map(c => ({
         title: c.title,
-        pages: Array.from({ length: Math.max(0, c.end - c.start + 1) }, (_, k) => c.start - 1 + k),
+        pages: Array.from({ length: Math.max(0, c.end - c.start + 1) }, (_, k) => c.start - 1 + k)
+          .filter(p => !S.excludedPages.has(p)),
       })).filter(c => c.pages.length);
     }
 
@@ -3610,7 +3907,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           renderedAny = true;
         } catch (e) { }
       }
-      if (renderedAny && token === previewThumbToken) updatePreview();
+      if (renderedAny && token === previewThumbToken && !S.bookFlipping) updatePreview();
     }
 
     function sheetSvg(pg, ox, oy, scale, o) {
@@ -3690,6 +3987,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       $('bindField').hidden = !bindable; $('bindHint').hidden = !bindable;
       $('cardPanel').hidden = !isCards;
       $('chapterBox').hidden = isCards || !S.srcDoc || !S.info || S.info.length < 2;
+      $('pageOrgBox').hidden = isCards || !S.srcDoc || !S.info || S.info.length < 2;
       const INK_HINTS = {
         eco: 'Strips pastel/tinted page backgrounds and lightens heavy coloured fills while keeping text crisp.',
         dark: 'Detects dark-mode slides and inverts them to crisp white paper with dark text; normal light pages stay unchanged.',
@@ -3734,6 +4032,110 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       const paperLabel = pm.name;
       $('paperDim').textContent = o.unit === 'in' ? pm.in : pm.cm;
       const flipLabel = plan.singleSided ? '1-sided' : (flipEdge(plan) === 'short' ? 'Short-edge' : 'Long-edge');
+
+      // Build reading-order spreads for Read Book mode
+      const buildBookSpreads = () => {
+        const allSlots = [];
+        if (r.cards) {
+          for (const c of r.indices) {
+            allSlots.push({ t: 'src', i: c.f, label: `Card ${c.no} (F)` });
+            if (c.b != null) allSlots.push({ t: 'src', i: c.b, label: `Card ${c.no} (B)` });
+          }
+        } else {
+          const mult = o.layout === 'booklet' ? 4 : (o.layout === 'pocket' ? 8 : 1);
+          for (const s of r.sessions || []) {
+            const slots = mult > 1 ? padTo(s.slots, mult).slots : s.slots;
+            allSlots.push(...slots);
+          }
+        }
+        const spreads = [];
+        if (!allSlots.length) return [[null, { t: 'blank' }]];
+        spreads.push([null, allSlots[0]]); // Front cover on right
+        for (let i = 1; i < allSlots.length; i += 2) {
+          spreads.push([allSlots[i], allSlots[i + 1] || null]);
+        }
+        return spreads;
+      };
+
+      if (S.viewMode === 'book') {
+        const spreads = buildBookSpreads();
+        S.bookTotal = spreads.length;
+        if (S.bookSpread == null || S.bookSpread >= spreads.length) S.bookSpread = 0;
+        if (S.bookSpread < 0) S.bookSpread = 0;
+        const [leftSlot, rightSlot] = spreads[S.bookSpread];
+        $('sheetMeta').textContent = `Spread ${S.bookSpread + 1} / ${spreads.length}`;
+        $('prevSheet').disabled = S.bookSpread <= 0;
+        $('nextSheet').disabled = S.bookSpread >= spreads.length - 1;
+
+        if (S.srcDoc && S.showRealPages) {
+          const prefetch = [leftSlot, rightSlot, ...(spreads[S.bookSpread + 1] || []), ...(spreads[S.bookSpread - 1] || [])]
+            .filter(sl => sl && sl.t === 'src').map(sl => sl.i);
+          ensurePreviewThumbs(prefetch, o);
+        }
+
+        const renderSlotHtml = (slot, side) => {
+          if (!slot) return '';
+          if (slot.t === 'blank') return `<div class="reader-placeholder"><span>Blank page</span></div>`;
+          if (slot.t === 'cover') return `<div class="reader-placeholder"><span>Chapter Cover</span><strong>${esc((slot.s && slot.s.title) || S.name || 'Booklet')}</strong><span>Pages ${slot.s.from}–${slot.s.to}</span></div>`;
+          if (slot.t === 'recall') return `<div class="reader-placeholder"><span>Active Recall</span><strong>Session ${slot.s.no}</strong><span>Pages ${slot.s.from}–${slot.s.to}</span></div>`;
+          const lab = slotLabel(slot);
+          const url = (S.srcDoc && S.showRealPages) ? S.pageThumbs.get(thumbKey(slot.i, o)) : null;
+          if (url) return `<img src="${url}" alt="Page ${lab}"><span class="reader-badge">p. ${lab}</span>`;
+          return `<div class="reader-placeholder"><span>Page</span><strong>${lab}</strong></div>`;
+        };
+
+        const vw = window.innerWidth || 1024;
+        const bookW = Math.min(vw - 44, 460), bookH = Math.round(bookW * 0.707);
+        const spreadDesc = S.bookSpread === 0 ? 'Front cover' : (S.bookSpread === spreads.length - 1 && !rightSlot ? 'Back cover' : `Spread ${S.bookSpread + 1} of ${spreads.length}`);
+
+        $('diagram').innerHTML = `<div class="reader-wrap">
+      <div class="reader-scene">
+        <div class="reader-book" id="readerBook" style="width:${bookW}px;height:${bookH}px">
+          <div class="reader-page left${leftSlot ? '' : ' empty'}" id="readerLeft" title="${S.bookSpread > 0 ? 'Click for previous page' : ''}">${renderSlotHtml(leftSlot, 'left')}</div>
+          <div class="reader-page right${rightSlot ? '' : ' empty'}" id="readerRight" title="${S.bookSpread < spreads.length - 1 ? 'Click to turn page' : ''}">${renderSlotHtml(rightSlot, 'right')}</div>
+        </div>
+      </div>
+      <div class="stage3d-bar">
+        <span class="stage3d-tag"><b>${spreadDesc}</b> · Reading order</span>
+        <span class="sep"></span>
+        <button type="button" class="secondary small" id="bookPrevBtn"${S.bookSpread <= 0 ? ' disabled' : ''}>← Prev</button>
+        <button type="button" class="secondary small" id="bookNextBtn"${S.bookSpread >= spreads.length - 1 ? ' disabled' : ''}>Turn page →</button>
+        ${S.srcDoc ? `<span class="sep"></span><button type="button" class="secondary small" id="toggleRealPagesBtn">${S.showRealPages ? 'Numbers' : 'Live pages'}</button>` : ''}
+      </div>
+      <span class="stage3d-hint">Click right page to flip forward · Click left page to flip back</span>
+    </div>`;
+
+        const flipBook = (dir) => {
+          if (S.bookFlipping) return;
+          const target = S.bookSpread + dir;
+          if (target < 0 || target >= spreads.length) return;
+          S.bookFlipping = true;
+          const book = $('readerBook');
+          const [nLeft, nRight] = spreads[target];
+          const leaf = document.createElement('div');
+          leaf.className = 'reader-leaf';
+          if (dir > 0) {
+            leaf.innerHTML = `<div class="reader-leaf-face front">${renderSlotHtml(rightSlot, 'right')}</div><div class="reader-leaf-face back">${renderSlotHtml(nLeft, 'left')}</div>`;
+            $('readerRight').innerHTML = renderSlotHtml(nRight, 'right');
+            $('readerRight').className = `reader-page right${nRight ? '' : ' empty'}`;
+            book.appendChild(leaf);
+            requestAnimationFrame(() => requestAnimationFrame(() => { leaf.style.transform = 'rotateY(-180deg)'; }));
+          } else {
+            leaf.style.transform = 'rotateY(-180deg)';
+            leaf.innerHTML = `<div class="reader-leaf-face front">${renderSlotHtml(nRight, 'right')}</div><div class="reader-leaf-face back">${renderSlotHtml(leftSlot, 'left')}</div>`;
+            $('readerLeft').innerHTML = renderSlotHtml(nLeft, 'left');
+            $('readerLeft').className = `reader-page left${nLeft ? '' : ' empty'}`;
+            book.appendChild(leaf);
+            requestAnimationFrame(() => requestAnimationFrame(() => { leaf.style.transform = 'rotateY(0deg)'; }));
+          }
+          setTimeout(() => { S.bookFlipping = false; S.bookSpread = target; updatePreview(); }, 430);
+        };
+        $('readerRight').addEventListener('click', () => flipBook(1));
+        $('readerLeft').addEventListener('click', () => flipBook(-1));
+        $('bookNextBtn').addEventListener('click', () => flipBook(1));
+        $('bookPrevBtn').addEventListener('click', () => flipBook(-1));
+        if ($('toggleRealPagesBtn')) $('toggleRealPagesBtn').addEventListener('click', () => { S.showRealPages = !S.showRealPages; updatePreview(); });
+      } else {
       $('sheetMeta').textContent = `Sheet ${S.sheetIdx + 1} / ${totalSheets}`;
       $('prevSheet').disabled = S.sheetIdx <= 0;
       $('nextSheet').disabled = S.sheetIdx >= totalSheets - 1;
@@ -3899,6 +4301,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       ${edgeLine}
       ${sheetSvg(back, (front.w + gap * 2) * scale, 8 + (maxH - back.h) * scale / 2, scale, o)}
     </svg><div class="cap"><span>Front · ${paperLabel} (${edge} edge axis)</span><span>Back · ${back.turn ? 'pre-rotated 180° for ' : ''}${flipLabel}</span></div>`;
+      }
       }
 
       const sheets = plan.sheets, blanks = plan.sessions.reduce((a, s) => a + s.blanks, 0);
@@ -4275,8 +4678,12 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       chapterToken++;
       previewThumbToken++;
       S.pageThumbs.clear();
+      S.excludedPages.clear();
+      S.orgLimit = 40;
+      $('pageOrgBox').open = false;
       Object.assign(S, { srcDoc: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, buildError: null, warnings: [], chapters: [], selectedChapters: new Set(), chaptersScanning: false });
       renderChapters();
+      renderPageOrganizer();
       showFileInfo();
       if (!S.entries.length) { updatePreview(); setStatus('None of these files can be used. Choose a PDF, photos, or text files.', true); return; }
       await ensureSource();
@@ -4287,12 +4694,168 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       chapterToken++;
       previewThumbToken++;
       S.pageThumbs.clear();
+      S.excludedPages.clear();
+      S.orgLimit = 40;
+      $('pageOrgBox').open = false;
       if (S.pdfjs) S.pdfjs.destroy();
       Object.assign(S, { entries: [], skipped: [], srcDoc: null, pdfjs: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, building: null, buildError: null, warnings: [], chapters: [], selectedChapters: new Set(), chaptersScanning: false });
       $('file').value = ''; $('fileAdd').value = ''; $('range').value = '';
       $('result').hidden = true;
       renderChapters();
+      renderPageOrganizer();
       showFileInfo(); updatePreview();
+    }
+
+    // ---------- Visual Page Organizer & Smart Auto-Skip ----------
+
+    function indicesToRangeStr(indices) {
+      if (!indices.length) return '';
+      const sorted = [...new Set(indices)].sort((a, b) => a - b);
+      const parts = [];
+      let a = sorted[0], b = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === b + 1) b = sorted[i];
+        else { parts.push(a === b ? `${a + 1}` : `${a + 1}-${b + 1}`); a = b = sorted[i]; }
+      }
+      parts.push(a === b ? `${a + 1}` : `${a + 1}-${b + 1}`);
+      return parts.join(', ');
+    }
+
+    function applyExcludedPages() {
+      if (!S.info) return;
+      const total = S.info.length;
+      if (!S.excludedPages.size) {
+        $('range').value = '';
+      } else {
+        const kept = [];
+        for (let i = 0; i < total; i++) if (!S.excludedPages.has(i)) kept.push(i);
+        $('range').value = kept.length ? indicesToRangeStr(kept) : '';
+      }
+      S.selectedChapters.clear();
+      renderChapters();
+      renderPageOrganizer();
+      updatePreview();
+    }
+
+    let orgThumbToken = 0;
+    function renderPageOrganizer() {
+      const grid = $('pageOrgGrid'), sum = $('pageOrgSummary'), restore = $('restorePagesBtn');
+      if (!S.info || S.info.length < 2) {
+        grid.innerHTML = '';
+        sum.textContent = 'Page organizer & smart skip';
+        restore.hidden = true;
+        return;
+      }
+      const total = S.info.length, exc = S.excludedPages.size;
+      sum.textContent = exc ? `Page organizer (${exc} skipped)` : 'Page organizer & smart skip';
+      restore.hidden = exc === 0;
+      if (!$('pageOrgBox').open) return;
+      const showN = Math.min(total, S.orgLimit);
+      const o = readOpts();
+      let html = '';
+      for (let i = 0; i < showN; i++) {
+        const sk = S.excludedPages.has(i);
+        const url = S.pageThumbs.get(thumbKey(i, o));
+        html += `<button type="button" class="org-tile${sk ? ' skipped' : ''}" data-org-page="${i}" title="Page ${i + 1}${sk ? ' (skipped — click to restore)' : ' (click to skip)'}">
+          <span class="org-thumb" data-org-thumb="${i}">${url ? `<img src="${url}" alt="">` : (i + 1)}</span>
+          <span class="org-num">p. ${i + 1}</span>
+        </button>`;
+      }
+      if (showN < total) {
+        html += `<button type="button" class="secondary small" id="orgShowMoreBtn" style="grid-column:1 / -1">Show more (${total - showN} remaining)</button>`;
+      }
+      grid.innerHTML = html;
+      // Lazy-load thumbnails for visible organizer tiles
+      const token = ++orgThumbToken;
+      (async () => {
+        const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+        for (let i = 0; i < showN; i++) {
+          if (token !== orgThumbToken || !S.pdfjs || !$('pageOrgBox').open) return;
+          const k = thumbKey(i, o);
+          let url = S.pageThumbs.get(k);
+          if (!url) {
+            try {
+              const page = await S.pdfjs.getPage(i + 1), vp1 = page.getViewport({ scale: 1 });
+              const vp = page.getViewport({ scale: 120 / Math.max(vp1.width, vp1.height) });
+              canvas.width = Math.max(1, Math.ceil(vp.width)); canvas.height = Math.max(1, Math.ceil(vp.height));
+              ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+              await page.render({ canvasContext: ctx, viewport: vp }).promise;
+              page.cleanup();
+              url = canvas.toDataURL('image/jpeg', 0.72);
+              if (S.pageThumbs.size < 96) S.pageThumbs.set(k, url);
+            } catch (e) { continue; }
+          }
+          const slot = grid.querySelector(`[data-org-thumb="${i}"]`);
+          if (slot && !slot.querySelector('img')) slot.innerHTML = `<img src="${url}" alt="">`;
+          if (i % 6 === 5) await tick();
+        }
+      })();
+    }
+
+    async function autoSkipBlanks() {
+      if (!S.pdfjs || !S.info) return;
+      const tok = buildToken, total = S.info.length, statusEl = $('orgStatus');
+      $('skipBlanksBtn').disabled = true;
+      let added = 0;
+      const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+      try {
+        for (let i = 0; i < total; i++) {
+          if (tok !== buildToken || !S.pdfjs) return;
+          const page = await S.pdfjs.getPage(i + 1);
+          const tc = await page.getTextContent();
+          const textLen = (tc.items || []).reduce((acc, it) => acc + (it.str ? it.str.trim().length : 0), 0);
+          let isBlank = false;
+          if (textLen <= 4) {
+            // Confirm visually on a tiny render so image-only pages aren't falsely flagged
+            const vp1 = page.getViewport({ scale: 1 });
+            const vp = page.getViewport({ scale: 110 / Math.max(vp1.width, vp1.height) });
+            canvas.width = Math.max(1, Math.ceil(vp.width)); canvas.height = Math.max(1, Math.ceil(vp.height));
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let dark = 0;
+            for (let p = 0; p < d.length; p += 4) if (Math.min(d[p], d[p + 1], d[p + 2]) < 215) dark++;
+            if (dark / (d.length / 4) < 0.0015) isBlank = true;
+          }
+          page.cleanup();
+          if (isBlank && !S.excludedPages.has(i)) { S.excludedPages.add(i); added++; }
+          if (i % 8 === 0) { statusEl.textContent = `Scanning for blank pages… (${i + 1} / ${total})`; await tick(); }
+        }
+        if (S.excludedPages.size >= total) S.excludedPages.delete(0); // Never exclude every single page
+        statusEl.textContent = added ? `Skipped ${added} blank page${added === 1 ? '' : 's'}.` : 'No blank pages found.';
+        if (added) applyExcludedPages();
+      } finally { $('skipBlanksBtn').disabled = false; }
+    }
+
+    function normalizeSlideText(str) {
+      return (str || '').toLowerCase().replace(/\b\d+\s*(\/\s*\d+)?\b/g, ' ').replace(/[^a-z0-9\u0900-\u097F]+/g, ' ').trim();
+    }
+
+    async function autoSkipBuildSlides() {
+      if (!S.pdfjs || !S.info || S.info.length < 2) return;
+      const tok = buildToken, total = S.info.length, statusEl = $('orgStatus');
+      $('skipBuildsBtn').disabled = true;
+      let added = 0;
+      try {
+        const texts = [];
+        for (let i = 0; i < total; i++) {
+          if (tok !== buildToken || !S.pdfjs) return;
+          const page = await S.pdfjs.getPage(i + 1);
+          const tc = await page.getTextContent();
+          page.cleanup();
+          texts.push(normalizeSlideText((tc.items || []).map(it => it.str || '').join(' ')));
+          if (i % 12 === 0) { statusEl.textContent = `Scanning slides for incremental builds… (${i + 1} / ${total})`; await tick(); }
+        }
+        for (let i = 0; i < total - 1; i++) {
+          const a = texts[i], b = texts[i + 1];
+          if (a.length >= 12 && b.length > a.length && b.includes(a)) {
+            if (!S.excludedPages.has(i)) { S.excludedPages.add(i); added++; }
+          }
+        }
+        if (S.excludedPages.size >= total) S.excludedPages.delete(total - 1);
+        statusEl.textContent = added ? `Skipped ${added} incremental build slide${added === 1 ? '' : 's'} (kept final slides).` : 'No incremental build slides detected.';
+        if (added) applyExcludedPages();
+      } finally { $('skipBuildsBtn').disabled = false; }
     }
 
     // ---------- Chapter Detector (PDF Outlines + Text Heading Scan) ----------
@@ -4928,13 +5491,29 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       S.selectedChapters.clear();
       applyChapterSelection();
     });
+    $('pageOrgBox').addEventListener('toggle', () => { if ($('pageOrgBox').open) renderPageOrganizer(); });
+    $('pageOrgGrid').addEventListener('click', e => {
+      if (e.target.id === 'orgShowMoreBtn') { S.orgLimit += 48; renderPageOrganizer(); return; }
+      const tile = e.target.closest('button[data-org-page]');
+      if (!tile) return;
+      const idx = +tile.dataset.orgPage;
+      if (S.excludedPages.has(idx)) S.excludedPages.delete(idx);
+      else if (S.info && S.excludedPages.size < S.info.length - 1) S.excludedPages.add(idx);
+      applyExcludedPages();
+    });
+    $('skipBlanksBtn').addEventListener('click', autoSkipBlanks);
+    $('skipBuildsBtn').addEventListener('click', autoSkipBuildSlides);
+    $('restorePagesBtn').addEventListener('click', () => {
+      S.excludedPages.clear();
+      $('orgStatus').textContent = 'All pages restored.';
+      applyExcludedPages();
+    });
     $('range').addEventListener('input', () => {
-      if (!S.chapters.length) return;
       if (!$('range').value.trim()) {
         if (S.selectedChapters.size) { S.selectedChapters.clear(); renderChapters(); }
-      } else if (S.selectedChapters.size) {
-        S.selectedChapters.clear();
-        renderChapters();
+        if (S.excludedPages.size) { S.excludedPages.clear(); renderPageOrganizer(); }
+      } else {
+        if (S.selectedChapters.size) { S.selectedChapters.clear(); renderChapters(); }
       }
     });
     async function buildCalibrationPdf(o) {
@@ -5093,6 +5672,34 @@ Oxygen is a by-product
     document.addEventListener('click', e => { if (!$('themeMenu').contains(e.target)) setThemePop(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setThemePop(false); });
 
+    // Quick 1-click Print Presets
+    const PRESETS = {
+      ncert: { layout: 'booklet', paper: 'a4', colour: 'colour', inkSaver: 'eco', trim: true, trimMode: 'uniform', pad: 1, split: false, recall: false, splitByChapter: true, chapterCover: true, sigMode: false },
+      slides: { layout: 'n4', paper: 'a4', colour: 'bw', inkSaver: 'dark', trim: true, trimMode: 'uniform', pad: 1, split: false, recall: false, splitByChapter: false, chapterCover: false },
+      pocket: { layout: 'pocket', paper: 'a4', colour: 'bw', inkSaver: 'draft', trim: true, trimMode: 'uniform', pad: 1, split: true, sessionSize: 15, recall: true, splitByChapter: false, chapterCover: false },
+      saver: { layout: 'n2', paper: 'a4', colour: 'bw', inkSaver: 'eco', trim: true, trimMode: 'page', pad: 1, split: false, recall: false, splitByChapter: false, chapterCover: false },
+    };
+    $('presetsBar').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-preset]');
+      if (!btn) return;
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      const rad = document.querySelector(`input[name=layout][value="${p.layout}"]`);
+      if (rad) rad.checked = true;
+      for (const [k, v] of Object.entries(p)) {
+        if (k === 'layout') continue;
+        const el = $(k);
+        if (!el) continue;
+        if (el.type === 'checkbox') el.checked = !!v;
+        else el.value = String(v);
+      }
+      syncSegments();
+      S.sheetIdx = 0;
+      S.flipped = false;
+      updatePreview();
+      setStatus(`Applied "${btn.textContent}" preset.`);
+    });
+
     // Segmented controls synced with backing <select> elements
     function syncSegments() {
       document.querySelectorAll('.seg[data-for]').forEach(seg => {
@@ -5117,28 +5724,33 @@ Oxygen is a by-product
       });
     });
 
-    // Sheet pager & 3D Stage / Flat Spread view mode
+    // Sheet pager & 3D Stage / Flat Spread / Read Book view mode
     S.sheetIdx = 0;
+    S.bookSpread = 0;
     S.viewMode = '3d';
     S.flipped = false;
     S.rotX = 14;
     S.rotY = -14;
     S.foldDeg = 28;
-    $('prevSheet').addEventListener('click', () => { if (S.sheetIdx > 0) { S.sheetIdx--; S.flipped = false; updatePreview(); } });
-    $('nextSheet').addEventListener('click', () => { S.sheetIdx++; S.flipped = false; updatePreview(); });
-    $('viewSpread').addEventListener('click', () => {
-      S.viewMode = 'spread';
-      $('viewSpread').setAttribute('aria-pressed', 'true');
-      $('view3d').setAttribute('aria-pressed', 'false');
-      updatePreview();
-    });
-    $('view3d').addEventListener('click', () => {
-      S.viewMode = '3d';
+    const setViewMode = (mode) => {
+      S.viewMode = mode;
       S.flipped = false;
-      $('viewSpread').setAttribute('aria-pressed', 'false');
-      $('view3d').setAttribute('aria-pressed', 'true');
+      $('view3d').setAttribute('aria-pressed', String(mode === '3d'));
+      $('viewSpread').setAttribute('aria-pressed', String(mode === 'spread'));
+      $('viewBook').setAttribute('aria-pressed', String(mode === 'book'));
       updatePreview();
+    };
+    $('prevSheet').addEventListener('click', () => {
+      if (S.viewMode === 'book') { if (S.bookSpread > 0) { S.bookSpread--; updatePreview(); } }
+      else if (S.sheetIdx > 0) { S.sheetIdx--; S.flipped = false; updatePreview(); }
     });
+    $('nextSheet').addEventListener('click', () => {
+      if (S.viewMode === 'book') { if (S.bookSpread < (S.bookTotal || 1) - 1) { S.bookSpread++; updatePreview(); } }
+      else { S.sheetIdx++; S.flipped = false; updatePreview(); }
+    });
+    $('viewSpread').addEventListener('click', () => setViewMode('spread'));
+    $('view3d').addEventListener('click', () => setViewMode('3d'));
+    $('viewBook').addEventListener('click', () => setViewMode('book'));
 
     // Full-window drag & drop
     let dragDepth = 0;
