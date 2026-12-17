@@ -1975,11 +1975,15 @@
       }
 
       .top-actions {
-        gap: 6px;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
       }
 
+      .icon-btn,
       .theme-trigger {
-        padding: 6px 8px;
+        padding: 5px 7px;
+        font-size: .72rem;
       }
 
       .theme-pop {
@@ -2058,6 +2062,12 @@
       }
     }
 
+    @media (max-width:420px) {
+      .brand .deva {
+        display: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * {
         transition: none !important
@@ -2128,6 +2138,7 @@
                   style="background:#D1D0D0"></i></span></button>
           </div>
         </div>
+        <button type="button" class="icon-btn" id="testSheetBtn" title="Print a 1-sheet low-ink duplex calibration test">Test sheet</button>
         <button type="button" class="icon-btn" id="resetSettings" title="Reset all settings">Reset</button>
       </div>
     </header>
@@ -2180,6 +2191,24 @@
                 <option value="colour">Colour</option>
                 <option value="bw">Black and white</option>
               </select>
+            </div>
+
+            <div class="seg-row">
+              <span class="seg-label"><span>Ink saver</span><span id="inkSavedBadge"
+                  style="font:400 .7rem/1 var(--mono);color:var(--accent)"></span></span>
+              <div class="seg" data-for="inkSaver" role="group" aria-label="Ink saver">
+                <button type="button" data-val="off" aria-pressed="true">Off</button>
+                <button type="button" data-val="eco" aria-pressed="false">Eco</button>
+                <button type="button" data-val="dark" aria-pressed="false">Dark slides</button>
+                <button type="button" data-val="draft" aria-pressed="false">Draft</button>
+              </div>
+              <select id="inkSaver" class="sr-select" aria-label="Ink saver">
+                <option value="off" selected>Off</option>
+                <option value="eco">Eco (remove fills)</option>
+                <option value="dark">Dark slides to white</option>
+                <option value="draft">Draft (toner saver)</option>
+              </select>
+              <p class="hint" id="inkSaverHint" hidden></p>
             </div>
 
             <div class="seg-row">
@@ -2310,6 +2339,14 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
                 <button type="button" class="chap-clear" id="chapterClear" hidden>All pages</button>
               </div>
               <div class="chap-list" id="chapterList"></div>
+              <div class="fields" id="chapterOpts" hidden style="gap:7px;margin-top:4px">
+                <label class="c"><input type="checkbox" id="splitByChapter">
+                  <span>One booklet / session per chapter</span>
+                </label>
+                <label class="c"><input type="checkbox" id="chapterCover">
+                  <span>Add chapter cover page<span class="hint">Clean title page with chapter name &amp; page range.</span></span>
+                </label>
+              </div>
             </div>
             <label class="f stack"><span id="rangeLabel">Pages to print</span>
               <input type="text" id="range" placeholder="All pages, or e.g. 1-20, 25, 40-" autocomplete="off">
@@ -2384,6 +2421,15 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
               <label class="f" id="gutterField"><span id="gutterLabel">Fold margin (cm)</span>
                 <input type="number" id="gutter" min="0" max="2.5" step="0.1" value="0.6">
               </label>
+              <div class="fields" id="bookbindOpts" hidden style="gap:9px;padding-top:4px;border-top:1px solid var(--line)">
+                <label class="c"><input type="checkbox" id="sigMode">
+                  <span>Signatures of <input type="number" id="sigSheets" min="2" max="12" value="4"
+                      aria-label="Sheets per signature"> sheets<span class="hint">Splits thick books into fold-ready signatures with spine collation marks.</span></span>
+                </label>
+                <label class="f" id="creepField"><span>Creep compensation (mm)</span>
+                  <input type="number" id="creep" min="0" max="1.5" step="0.1" value="0">
+                </label>
+              </div>
               <label class="f" id="bindField"><span id="bindLabel">Binding margin (cm)</span>
                 <input type="number" id="bind" min="0" max="3" step="0.1" value="0">
               </label>
@@ -2526,14 +2572,27 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       return out;
     }
 
-    function makeSessions(indices, o) {
-      const size = o.split ? Math.max(1, Math.floor(o.sessionSize) || 1) : indices.length;
+    function makeSessions(indices, o, chapterGroups) {
       const sessions = [];
-      for (let i = 0; i < indices.length; i += size) sessions.push({ pages: indices.slice(i, i + size) });
+      if (o.splitByChapter && chapterGroups && chapterGroups.length) {
+        for (const ch of chapterGroups) {
+          if (ch.pages && ch.pages.length) sessions.push({ pages: ch.pages, title: ch.title });
+        }
+      } else if (o.layout === 'booklet' && o.sigMode) {
+        const sheetsPerSig = Math.max(2, Math.min(12, Math.floor(o.sigSheets) || 4));
+        const extraSlots = (o.recall ? 1 : 0) + (o.chapterCover ? 1 : 0);
+        const size = Math.max(1, sheetsPerSig * 4 - extraSlots);
+        for (let i = 0; i < indices.length; i += size) sessions.push({ pages: indices.slice(i, i + size), sig: true });
+      } else {
+        const size = o.split ? Math.max(1, Math.floor(o.sessionSize) || 1) : indices.length;
+        for (let i = 0; i < indices.length; i += size) sessions.push({ pages: indices.slice(i, i + size) });
+      }
+      if (!sessions.length && indices.length) sessions.push({ pages: indices.slice() });
       sessions.forEach((s, k) => {
         s.no = k + 1; s.total = sessions.length;
         s.from = s.pages[0] + 1; s.to = s.pages[s.pages.length - 1] + 1;
         s.slots = s.pages.map(i => ({ t: 'src', i }));
+        if (o.chapterCover) s.slots.unshift({ t: 'cover', s });
         if (o.recall) s.slots.push({ t: 'recall', s });
       });
       return sessions;
@@ -2618,9 +2677,16 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           const cw = (sw - 2 * m - 2 * gi) / 2, ch = sh - 2 * m;
           const Lc = { x: m, y: m, w: cw, h: ch }, Rc = { x: sw / 2 + gi, y: m, w: cw, h: ch };
           const marks = centerMarks(sw, sh, 'v');
+          const creepPt = Math.min(2, Math.max(0, o.creep || 0)) * MM;
           for (let k = 0; k < P / 4; k++) {
-            pages.push({ w: sw, h: sh, marks, cells: [{ ...Lc, slot: slots[P - 1 - 2 * k] }, { ...Rc, slot: slots[2 * k] }] });
-            pages.push({ w: sw, h: sh, marks, cells: [{ ...Lc, slot: slots[2 * k + 1] }, { ...Rc, slot: slots[P - 2 - 2 * k] }] });
+            const shift = Math.min(k * creepPt, Math.max(0, gi * 0.85));
+            const Lck = { x: Lc.x + shift, y: Lc.y, w: Lc.w, h: Lc.h };
+            const Rck = { x: Rc.x - shift, y: Rc.y, w: Rc.w, h: Rc.h };
+            const collation = (s.sig && sessions.length > 1 && k === 0)
+              ? { x: sw / 2 - 1.2, y: Math.max(14 * MM, sh - 18 * MM - ((s.no - 1) % 24) * 5.5 * MM), w: 2.4, h: 4.5 * MM }
+              : null;
+            pages.push({ w: sw, h: sh, marks, collation, cells: [{ ...Lck, slot: slots[P - 1 - 2 * k] }, { ...Rck, slot: slots[2 * k] }] });
+            pages.push({ w: sw, h: sh, marks, cells: [{ ...Lck, slot: slots[2 * k + 1] }, { ...Rck, slot: slots[P - 2 - 2 * k] }] });
           }
         } else if (L.kind === 'pocket') {
           // Four quarter pages per side. Cut across the middle, put the bottom pile under the top pile, fold in half.
@@ -2786,6 +2852,31 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       });
     }
 
+    function drawCover(page, f, fb, s, docName) {
+      const [W, H] = RECALL_SIZE, M = 64;
+      const ink = rgb(0.09, 0.14, 0.23), grey = rgb(0.42, 0.46, 0.53), rule = rgb(0.76, 0.79, 0.84);
+      const safe = txt => { try { f.encodeText(txt); return txt; } catch (e) { return txt.replace(/[^\x20-\x7E]/g, '').trim() || 'Study Booklet'; } };
+      page.drawLine({ start: { x: M, y: H - M }, end: { x: W - M, y: H - M }, thickness: 1.2, color: ink });
+      const kicker = s.sig ? `SIGNATURE ${s.no} OF ${s.total}` : (s.total > 1 ? `PART ${s.no} OF ${s.total}` : 'STUDY BOOKLET');
+      page.drawText(kicker, { x: M, y: H - M - 24, size: 10, font: fb, color: grey });
+      const heading = safe(s.title || docName || `Session ${s.no}`);
+      let y = H * 0.58;
+      for (const line of wrapText(heading, fb, 28, W - 2 * M).slice(0, 5)) {
+        page.drawText(line, { x: M, y, size: 28, font: fb, color: ink });
+        y -= 36;
+      }
+      y -= 10;
+      page.drawLine({ start: { x: M, y }, end: { x: M + 84, y }, thickness: 1.5, color: ink });
+      y -= 26;
+      const span = s.from === s.to ? `Page ${s.from}` : `Pages ${s.from}–${s.to} (${s.pages.length} pages)`;
+      page.drawText(span, { x: M, y, size: 13, font: f, color: grey });
+      if (docName && s.title) {
+        page.drawText(safe(docName), { x: M, y: M + 22, size: 10, font: f, color: grey });
+      }
+      page.drawLine({ start: { x: M, y: M + 10 }, end: { x: W - M, y: M + 10 }, thickness: 0.6, color: rule });
+      page.drawText('Printed with Pustika', { x: M, y: M - 4, size: 8.5, font: f, color: grey });
+    }
+
     function drawEmbedded(page, emb, rot, box, align) {
       const ew = emb.width, eh = emb.height;
       const dw = rot % 180 ? eh : ew, dh = rot % 180 ? ew : eh;
@@ -2798,10 +2889,11 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       if (rot === 90) y = Y + H;
       else if (rot === 180) { x = X + W; y = Y + H; }
       else if (rot === 270) x = X + W;
-      page.drawPage(emb, { x, y, xScale: s, yScale: s, rotate: degrees(-rot) });
+      if (emb.isImage) page.drawImage(emb.img, { x, y, width: W, height: H, rotate: degrees(-rot) });
+      else page.drawPage(emb, { x, y, xScale: s, yScale: s, rotate: degrees(-rot) });
     }
 
-    async function renderPdf(srcDoc, info, trims, plan, sessions, onProgress) {
+    async function renderPdf(srcDoc, info, trims, plan, sessions, onProgress, pageRasterizer) {
       const out = await PDFDocument.create();
       out.setTitle('Pustika print layout');
       out.setProducer('Pustika');
@@ -2809,8 +2901,13 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       const emb = {};
       for (let k = 0; k < used.length; k++) {
         const i = used[k];
-        emb[i] = await out.embedPage(srcDoc.getPage(i), boxOf(info, trims, i));
-        if (onProgress && k % 20 === 0) await onProgress(`Copying pages ${k + 1} of ${used.length}`);
+        if (pageRasterizer) {
+          emb[i] = await pageRasterizer(out, i, boxOf(info, trims, i));
+          if (onProgress) await onProgress(`Optimizing ink: page ${k + 1} of ${used.length}`);
+        } else {
+          emb[i] = await out.embedPage(srcDoc.getPage(i), boxOf(info, trims, i));
+          if (onProgress && k % 20 === 0) await onProgress(`Copying pages ${k + 1} of ${used.length}`);
+        }
       }
       const recallEmb = new Map();
       const recallSessions = sessions.filter(s => s.slots.some(x => x.t === 'recall'));
@@ -2823,6 +2920,16 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         const embs = await out.embedPages(rdocSaved.getPages());
         recallSessions.forEach((s, k) => recallEmb.set(s, embs[k]));
       }
+      const coverEmb = new Map();
+      const coverSessions = sessions.filter(s => s.slots.some(x => x.t === 'cover'));
+      if (coverSessions.length) {
+        const cdoc = await PDFDocument.create();
+        const f = await cdoc.embedFont(StandardFonts.Helvetica), fb = await cdoc.embedFont(StandardFonts.HelveticaBold);
+        for (const s of coverSessions) drawCover(cdoc.addPage(RECALL_SIZE), f, fb, s, plan.docName || '');
+        const cdocSaved = await PDFDocument.load(await cdoc.save());
+        const embs = await out.embedPages(cdocSaved.getPages());
+        coverSessions.forEach((s, k) => coverEmb.set(s, embs[k]));
+      }
       const markColor = rgb(0.55, 0.58, 0.63), ruleColor = rgb(0.8, 0.82, 0.86);
       const labelFont = plan.pages.some(pg => (pg.notes || []).some(n => n.label)) ? await out.embedFont(StandardFonts.HelveticaBold) : null;
       const greyRef = plan.bw ? out.context.register(out.context.obj({ Type: 'ExtGState', BM: 'Saturation' })) : null;
@@ -2832,10 +2939,12 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         const page = out.addPage([tf.w, tf.h]);
         if (tf.ctm) page.pushOperators(P.pushGraphicsState(), P.concatTransformationMatrix(...tf.ctm));
         for (const c of pg.cells) {
-          if (c.slot.t === 'src') drawEmbedded(page, emb[c.slot.i], info[c.slot.i].rot, c, c.align);
+          if (c.slot.t === 'src') drawEmbedded(page, emb[c.slot.i], emb[c.slot.i].isImage ? 0 : info[c.slot.i].rot, c, c.align);
+          else if (c.slot.t === 'cover') drawEmbedded(page, coverEmb.get(c.slot.s), 0, c, c.align);
           else if (c.slot.t === 'recall') drawEmbedded(page, recallEmb.get(c.slot.s), 0, c, c.align);
         }
         for (const mk of pg.marks || []) page.drawLine({ start: { x: mk.x1, y: mk.y1 }, end: { x: mk.x2, y: mk.y2 }, thickness: 0.6, color: markColor });
+        if (pg.collation) page.drawRectangle({ x: pg.collation.x, y: pg.collation.y, width: pg.collation.w, height: pg.collation.h, color: rgb(0.15, 0.15, 0.15) });
         for (const n of pg.notes || []) {
           if (n.w < 20 || n.h < 20) continue;
           if (n.style) { drawNoteArea(page, n, labelFont); continue; }
@@ -3317,7 +3426,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const $ = id => document.getElementById(id);
-    const S = { name: '', entries: [], skipped: [], nextId: 0, srcDoc: null, pdfjs: null, info: null, url: null, sources: null, noTrim: new Set(), warnings: [], builtKey: null, building: null, buildError: null, chapters: [], selectedChapters: new Set(), chaptersScanning: false };
+    const S = { name: '', entries: [], skipped: [], nextId: 0, srcDoc: null, pdfjs: null, info: null, url: null, sources: null, noTrim: new Set(), warnings: [], builtKey: null, building: null, buildError: null, chapters: [], selectedChapters: new Set(), chaptersScanning: false, pageThumbs: new Map(), showRealPages: true };
     const SETTINGS_KEY = 'pustika-settings-v1', OLD_SETTINGS_KEY = 'foldwise-settings-v1';
 
     // Layout tiles
@@ -3344,7 +3453,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
     $('layouts').innerHTML = Object.entries(LAYOUTS).map(([k, L], i) =>
       `<label class="tile"><input type="radio" name="layout" value="${k}" ${i === 0 ? 'checked' : ''}><svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${ICONS[k] || ''}</svg>${L.name}</label>`).join('');
 
-    const fields = ['range', 'split', 'sessionSize', 'recall', 'trim', 'trimMode', 'pad', 'paper', 'unit', 'margin', 'gutter', 'cleanup', 'textSize', 'cardsPerSheet', 'cardPairs', 'bind', 'nsOrient', 'nsPlace', 'nsStyle', 'nsSize', 'nsSide', 'nsCornell', 'flip', 'colour'];
+    const fields = ['range', 'split', 'sessionSize', 'recall', 'trim', 'trimMode', 'pad', 'paper', 'unit', 'margin', 'gutter', 'cleanup', 'textSize', 'cardsPerSheet', 'cardPairs', 'bind', 'nsOrient', 'nsPlace', 'nsStyle', 'nsSize', 'nsSide', 'nsCornell', 'flip', 'colour', 'inkSaver', 'splitByChapter', 'chapterCover', 'sigMode', 'sigSheets', 'creep'];
 
     function unitFactor(u) { return u === 'in' ? 25.4 : 10; }
     function syncUnitUi(prevUnit, nextUnit) {
@@ -3381,7 +3490,10 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         bind: Math.min(30, Math.max(0, (+$('bind').value || 0) * k)),
         nsOrient: $('nsOrient').value, nsPlace: $('nsPlace').value, nsStyle: $('nsStyle').value,
         nsSize: +$('nsSize').value || 65, nsSide: $('nsSide').value, nsCornell: $('nsCornell').checked,
-        flip: $('flip').value, colour: $('colour').value,
+        flip: $('flip').value, colour: $('colour').value, inkSaver: $('inkSaver').value || 'off',
+        splitByChapter: $('splitByChapter').checked, chapterCover: $('chapterCover').checked,
+        sigMode: $('sigMode').checked, sigSheets: Math.max(2, Math.min(12, +$('sigSheets').value || 4)),
+        creep: Math.min(1.5, Math.max(0, +$('creep').value || 0)),
       };
     }
 
@@ -3416,6 +3528,17 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       return Array.from({ length: 40 }, () => ({ box: { left: 0, bottom: 0, right: Math.min(w, h), top: Math.max(w, h) }, rot: 0 }));
     }
 
+    function selectedChapterGroups(o) {
+      if (!o.splitByChapter || !S.chapters.length) return null;
+      const list = S.selectedChapters.size
+        ? [...S.selectedChapters].sort((a, b) => a - b).map(i => S.chapters[i])
+        : S.chapters;
+      return list.map(c => ({
+        title: c.title,
+        pages: Array.from({ length: Math.max(0, c.end - c.start + 1) }, (_, k) => c.start - 1 + k),
+      })).filter(c => c.pages.length);
+    }
+
     function currentPlan(o) {
       if (o.layout === 'cards') {
         const demo = !S.cards;
@@ -3430,18 +3553,64 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       let indices;
       try { indices = parseRange(S.info ? o.range : '', info.length); }
       catch (e) { return { error: e.message }; }
-      const sessions = makeSessions(indices, o);
+      const chGroups = S.info ? selectedChapterGroups(o) : null;
+      const sessions = makeSessions(indices, o, chGroups);
+      const effectiveIndices = chGroups && chGroups.length ? sessions.flatMap(s => s.pages) : indices;
       const plan = markTurns(planLayout(sessions, o, aspectFn(info, null)), o.flip);
-      return { plan, sessions, info, indices };
+      return { plan, sessions, info, indices: effectiveIndices };
     }
 
     function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
     function slotLabel(slot) {
       if (!slot || slot.t === 'blank') return '';
+      if (slot.t === 'cover') return 'Cover';
       if (slot.t === 'recall') return 'Recall';
       if (slot.label) return slot.label;
       return String(slot.i + 1);
+    }
+
+    function thumbKey(pageIdx, o) {
+      return `${S.builtKey || ''}|${pageIdx}|${o.colour || 'colour'}|${o.inkSaver || 'off'}`;
+    }
+
+    let previewThumbToken = 0;
+    async function ensurePreviewThumbs(pageIndices, o) {
+      if (!S.pdfjs || !S.showRealPages || !pageIndices.length) return;
+      const missing = [...new Set(pageIndices)].filter(i => !S.pageThumbs.has(thumbKey(i, o)));
+      if (!missing.length) return;
+      const token = ++previewThumbToken;
+      const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const bw = o.colour === 'bw', mode = o.inkSaver || 'off';
+      let renderedAny = false;
+      for (const i of missing) {
+        if (token !== previewThumbToken || !S.pdfjs) return;
+        try {
+          const page = await S.pdfjs.getPage(i + 1);
+          const vp1 = page.getViewport({ scale: 1 });
+          const sc = Math.min(1.1, 240 / Math.max(vp1.width, vp1.height));
+          const vp = page.getViewport({ scale: sc });
+          canvas.width = Math.max(1, Math.ceil(vp.width));
+          canvas.height = Math.max(1, Math.ceil(vp.height));
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          page.cleanup();
+          if (mode !== 'off' || bw) {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            if (mode !== 'off') applyInkSaver(imgData, mode, bw);
+            else {
+              const d = imgData.data;
+              for (let p = 0; p < d.length; p += 4) { const g = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]; d[p] = d[p + 1] = d[p + 2] = g; }
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+          if (S.pageThumbs.size > 48) S.pageThumbs.delete(S.pageThumbs.keys().next().value);
+          S.pageThumbs.set(thumbKey(i, o), canvas.toDataURL('image/jpeg', 0.78));
+          renderedAny = true;
+        } catch (e) { }
+      }
+      if (renderedAny && token === previewThumbToken) updatePreview();
     }
 
     function sheetSvg(pg, ox, oy, scale, o) {
@@ -3451,8 +3620,15 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         const c = pg.cells[ci];
         const w = c.w * scale, h = c.h * scale, x = X(c.x), y = Y(c.y + c.h);
         const lab = slotLabel(c.slot);
-        s += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="2" fill="${lab ? 'var(--cell)' : 'none'}" stroke="var(--line)" stroke-dasharray="${lab ? '' : '3 3'}"/>`;
-        if (lab) {
+        const thumbUrl = (S.srcDoc && S.showRealPages && c.slot && c.slot.t === 'src') ? S.pageThumbs.get(thumbKey(c.slot.i, o || {})) : null;
+        s += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="2" fill="${thumbUrl ? '#ffffff' : (lab ? 'var(--cell)' : 'none')}" stroke="var(--line)" stroke-dasharray="${lab ? '' : '3 3'}"/>`;
+        if (thumbUrl) {
+          const padPx = Math.max(2, Math.min(w, h) * 0.025);
+          s += `<image href="${thumbUrl}" x="${x + padPx}" y="${y + padPx}" width="${Math.max(4, w - 2 * padPx)}" height="${Math.max(4, h - 2 * padPx)}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+          const bfs = Math.max(7.5, Math.min(w, h) * 0.085);
+          s += `<rect x="${x + 4}" y="${y + 4}" width="${Math.max(bfs * 1.9, lab.length * bfs * 0.72 + 6)}" height="${bfs * 1.45}" rx="2" fill="var(--bg)" fill-opacity="0.88" stroke="var(--line)" stroke-width="0.6"/>`;
+          s += `<text x="${x + 4 + Math.max(bfs * 1.9, lab.length * bfs * 0.72 + 6) / 2}" y="${y + 4 + bfs * 0.74}" font-family="var(--mono)" font-weight="600" font-size="${bfs}" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">${lab}</text>`;
+        } else if (lab) {
           // Visualise live trim & breathing room inside each content cell
           let insetFrac = 0.16; // untrimmed whitespace
           if (o && o.trim) {
@@ -3462,13 +3638,17 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           }
           const ix = Math.max(4, w * insetFrac), iy = Math.max(4, h * insetFrac);
           const cw = Math.max(6, w - 2 * ix), ch = Math.max(6, h - 2 * iy);
-          if (lab !== 'Recall' && cw > 14 && ch > 14) {
+          if (lab !== 'Recall' && lab !== 'Cover' && cw > 14 && ch > 14) {
             s += `<rect x="${x + ix}" y="${y + iy}" width="${cw}" height="${ch}" rx="1.5" fill="var(--sheet)" fill-opacity="0.55" stroke="var(--accent)" stroke-opacity="${o && o.trim ? '0.45' : '0.2'}" stroke-width="1" stroke-dasharray="${o && o.trim ? '' : '3 2'}"/>`;
           }
           const zoom = o && o.trim ? (1.12 - insetFrac * 1.4) : 0.88;
-          const fs = Math.max(9, Math.min(w, h) * (lab === 'Recall' ? 0.16 : 0.30) * Math.max(0.72, zoom));
+          const fs = Math.max(9, Math.min(w, h) * ((lab === 'Recall' || lab === 'Cover') ? 0.16 : 0.30) * Math.max(0.72, zoom));
           s += `<text x="${x + w / 2}" y="${y + h / 2}" font-family="var(--display)" font-weight="800" font-size="${fs}" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">${lab}</text>`;
         }
+      }
+      if (pg.collation) {
+        const cm = pg.collation;
+        s += `<rect x="${X(cm.x)}" y="${Y(cm.y + cm.h)}" width="${Math.max(2, cm.w * scale)}" height="${Math.max(4, cm.h * scale)}" fill="var(--ink)"/>`;
       }
       for (const n of pg.notes || []) {
         if (n.w < 20 || n.h < 20) continue;
@@ -3501,6 +3681,8 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       // A finished PDF no longer matches once a setting changes, so hide it until the next Make PDF.
       if (!$('result').hidden && S.resultKey !== JSON.stringify(o) + '#' + S.builtKey) $('result').hidden = true;
       $('gutterField').hidden = !(kind === 'booklet' || kind === 'pocket');
+      $('bookbindOpts').hidden = kind !== 'booklet';
+      $('sigSheets').disabled = !o.sigMode;
       const bindable = kind === 'nup' || kind === 'notes' || kind === 'notesheet' || kind === 'cutstack';
       $('nsPanel').hidden = kind !== 'notesheet';
       $('nsSizeOut').textContent = o.nsSize + '%';
@@ -3508,6 +3690,14 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       $('bindField').hidden = !bindable; $('bindHint').hidden = !bindable;
       $('cardPanel').hidden = !isCards;
       $('chapterBox').hidden = isCards || !S.srcDoc || !S.info || S.info.length < 2;
+      const INK_HINTS = {
+        eco: 'Strips pastel/tinted page backgrounds and lightens heavy coloured fills while keeping text crisp.',
+        dark: 'Detects dark-mode slides and inverts them to crisp white paper with dark text; normal light pages stay unchanged.',
+        draft: 'Removes backgrounds and softens heavy black ink to readable dark grey (~45–55% less toner/ink).',
+      };
+      $('inkSaverHint').hidden = o.inkSaver === 'off';
+      $('inkSaverHint').textContent = INK_HINTS[o.inkSaver] || '';
+      if (o.inkSaver === 'off') $('inkSavedBadge').textContent = '';
       $('splitRow').hidden = isCards; $('recallRow').hidden = isCards;
       $('pagesTitle').textContent = isCards ? 'Cards to print' : 'Pages and study sessions';
       $('pagesHint').textContent = isCards ? 'Leave empty to print every card, or pick some by number, like 1-24.' : 'Print a session, study it, then print the next. Short sessions keep each stack small enough to finish.';
@@ -3515,7 +3705,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       $('range').placeholder = isCards ? 'All cards, or e.g. 1-24, 30' : 'All pages, or e.g. 1-20, 25, 40-';
       $('trimOpts').hidden = !o.trim;
       $('padOut').textContent = o.pad + '%';
-      $('sessionSize').disabled = !o.split;
+      $('sessionSize').disabled = !o.split || (o.splitByChapter && S.chapters.length > 0) || (kind === 'booklet' && o.sigMode);
       const kinds = new Set(S.entries.map(e => e.kind));
       $('convPanel').hidden = !(kinds.has('image') || kinds.has('text') || kinds.has('md'));
       $('cleanupRow').hidden = !kinds.has('image');
@@ -3549,6 +3739,12 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       $('nextSheet').disabled = S.sheetIdx >= totalSheets - 1;
       const front = plan.pages[plan.singleSided ? S.sheetIdx : S.sheetIdx * 2] || { w: 595, h: 842, cells: [] };
       const back = plan.singleSided ? null : (plan.pages[S.sheetIdx * 2 + 1] || { w: front.w, h: front.h, cells: [] });
+      if (S.srcDoc && S.showRealPages) {
+        const visibleSrc = [...(front.cells || []), ...((back && back.cells) || [])]
+          .filter(c => c.slot && c.slot.t === 'src')
+          .map(c => c.slot.i);
+        ensurePreviewThumbs(visibleSrc, o);
+      }
       const land = front.w > front.h;
       const edge = flipEdge(plan);
       // On landscape spreads, Long edge is top/bottom (horizontal flip axis) and Short edge is left/right (vertical).
@@ -3596,6 +3792,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         <span class="stage3d-tag"><b id="flipSideName">${S.flipped ? 'Back' : 'Front'}</b> · ${paperLabel} · ${flipLabel}</span>
         ${back ? `<span class="sep"></span><button type="button" class="secondary small" id="flipSheetBtn">Flip ${useAxisX ? '↕' : '↻'}</button>` : ''}
         ${isBooklet ? `<span class="sep"></span><label class="fold-ctl">Fold <input type="range" id="foldSlider" min="0" max="155" step="1" value="${foldDeg}"><span id="foldOut">${foldDeg}°</span></label>` : ''}
+        ${S.srcDoc ? `<span class="sep"></span><button type="button" class="secondary small" id="toggleRealPagesBtn" title="Toggle live PDF page thumbnails">${S.showRealPages ? 'Numbers' : 'Live pages'}</button>` : ''}
         <span class="sep"></span>
         <button type="button" class="secondary small" id="reset3dBtn">Reset</button>
       </div>
@@ -3677,6 +3874,9 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
             $('foldOut').textContent = S.foldDeg + '°';
             apply3d(true);
           });
+        }
+        if ($('toggleRealPagesBtn')) {
+          $('toggleRealPagesBtn').addEventListener('click', () => { S.showRealPages = !S.showRealPages; updatePreview(); });
         }
         $('reset3dBtn').addEventListener('click', () => {
           S.rotX = 14; S.rotY = -14; S.flipped = false;
@@ -4073,6 +4273,8 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       S.name = !first ? '' : first.name.replace(/\.[^.]+$/, '') + (S.entries.length > 1 ? '-combined' : '');
       $('range').value = '';
       chapterToken++;
+      previewThumbToken++;
+      S.pageThumbs.clear();
       Object.assign(S, { srcDoc: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, buildError: null, warnings: [], chapters: [], selectedChapters: new Set(), chaptersScanning: false });
       renderChapters();
       showFileInfo();
@@ -4083,6 +4285,8 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
     function startOver() {
       buildToken++;
       chapterToken++;
+      previewThumbToken++;
+      S.pageThumbs.clear();
       if (S.pdfjs) S.pdfjs.destroy();
       Object.assign(S, { entries: [], skipped: [], srcDoc: null, pdfjs: null, info: null, sources: null, cards: null, builtKey: null, failedKey: null, building: null, buildError: null, warnings: [], chapters: [], selectedChapters: new Set(), chaptersScanning: false });
       $('file').value = ''; $('fileAdd').value = ''; $('range').value = '';
@@ -4277,10 +4481,11 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
     }
 
     function renderChapters() {
-      const box = $('chapterBox'), list = $('chapterList'), title = $('chapterTitle'), clr = $('chapterClear');
+      const box = $('chapterBox'), list = $('chapterList'), title = $('chapterTitle'), clr = $('chapterClear'), opts = $('chapterOpts');
       const isCards = readOpts().layout === 'cards';
       if (isCards || !S.srcDoc || !S.info || S.info.length < 2) {
         box.hidden = true;
+        opts.hidden = true;
         list.innerHTML = '';
         return;
       }
@@ -4288,15 +4493,18 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       if (S.chaptersScanning && !S.chapters.length) {
         title.textContent = 'Chapters';
         clr.hidden = true;
+        opts.hidden = true;
         list.innerHTML = '<div class="chap-scanning">Scanning for chapters…</div>';
         return;
       }
       if (!S.chapters.length) {
         title.textContent = 'Chapters';
         clr.hidden = true;
+        opts.hidden = true;
         list.innerHTML = '<div class="chap-scanning">No chapters detected — use page range below.</div>';
         return;
       }
+      opts.hidden = false;
       const selCount = S.selectedChapters.size;
       title.textContent = selCount ? `Chapters (${selCount} of ${S.chapters.length} selected)` : `Chapters (${S.chapters.length} detected)`;
       clr.hidden = selCount === 0;
@@ -4463,6 +4671,120 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
       }
     }
 
+    // ---------- Ink-Saver / Eco-Print Processing ----------
+
+    function applyInkSaver(imgData, mode, bw) {
+      const d = imgData.data, len = d.length;
+      const pixels = len >> 2;
+      let inkBefore = 0, darkPixels = 0, lumSum = 0;
+      for (let p = 0; p < len; p += 4) {
+        const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+        lumSum += lum;
+        inkBefore += (255 - lum) / 255;
+        if (lum < 115) darkPixels++;
+      }
+      const isDarkPage = mode === 'dark' && ((lumSum / pixels) < 135 || (darkPixels / pixels) > 0.52);
+      let inkAfter = 0;
+
+      for (let p = 0; p < len; p += 4) {
+        let r = d[p], g = d[p + 1], b = d[p + 2];
+        if (isDarkPage) {
+          r = 255 - r; g = 255 - g; b = 255 - b;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum > 224) {
+            r = g = b = 255;
+          } else if (lum > 196) {
+            const t = (lum - 196) / 28;
+            r = r + (255 - r) * t;
+            g = g + (255 - g) * t;
+            b = b + (255 - b) * t;
+          } else {
+            // Slight contrast boost so inverted slide text prints sharp
+            r = Math.pow(r / 255, 1.15) * 255;
+            g = Math.pow(g / 255, 1.15) * 255;
+            b = Math.pow(b / 255, 1.15) * 255;
+          }
+        } else if (mode === 'dark') {
+          // Light page inside a mixed slide deck: only clean faint paper tint
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum > 228) { r = g = b = 255; }
+        } else {
+          // Eco & Draft modes: strip light backgrounds & soften heavy coloured fills
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+          const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+          if (lum >= 198) {
+            r = g = b = 255;
+          } else if (lum >= 178) {
+            const t = (lum - 178) / 20;
+            r = r + (255 - r) * t;
+            g = g + (255 - g) * t;
+            b = b + (255 - b) * t;
+          } else if (lum >= 95 && sat > 0.22) {
+            const lift = mode === 'draft' ? 0.58 : 0.48;
+            r = r + (255 - r) * lift;
+            g = g + (255 - g) * lift;
+            b = b + (255 - b) * lift;
+          }
+          if (mode === 'draft') {
+            const lum2 = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lum2 < 165) {
+              r = Math.min(255, r * 0.62 + 86);
+              g = Math.min(255, g * 0.62 + 86);
+              b = Math.min(255, b * 0.62 + 86);
+            }
+          }
+        }
+        if (bw) {
+          const gr = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = g = b = gr;
+        }
+        d[p] = r; d[p + 1] = g; d[p + 2] = b;
+        inkAfter += (255 - (0.299 * r + 0.587 * g + 0.114 * b)) / 255;
+      }
+      return { inkBefore, inkAfter, isDarkPage };
+    }
+
+    function makeInkRasterizer(pdfjs, mode, bw, stats) {
+      const fullCanvas = document.createElement('canvas'), fullCtx = fullCanvas.getContext('2d', { willReadFrequently: true });
+      const cropCanvas = document.createElement('canvas'), cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+      return async (outDoc, pageIdx, box) => {
+        const page = await pdfjs.getPage(pageIdx + 1);
+        const vp1 = page.getViewport({ scale: 1 });
+        const scale = Math.min(2.5, 2100 / Math.max(vp1.width, vp1.height));
+        const vp = page.getViewport({ scale });
+        fullCanvas.width = Math.max(1, Math.ceil(vp.width));
+        fullCanvas.height = Math.max(1, Math.ceil(vp.height));
+        fullCtx.fillStyle = '#fff';
+        fullCtx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
+        await page.render({ canvasContext: fullCtx, viewport: vp }).promise;
+        page.cleanup();
+
+        const p1 = vp.convertToViewportPoint(box.left, box.bottom);
+        const p2 = vp.convertToViewportPoint(box.right, box.top);
+        const cx0 = Math.max(0, Math.floor(Math.min(p1[0], p2[0])));
+        const cy0 = Math.max(0, Math.floor(Math.min(p1[1], p2[1])));
+        const cx1 = Math.min(fullCanvas.width, Math.ceil(Math.max(p1[0], p2[0])));
+        const cy1 = Math.min(fullCanvas.height, Math.ceil(Math.max(p1[1], p2[1])));
+        const cw = Math.max(1, cx1 - cx0), ch = Math.max(1, cy1 - cy0);
+
+        cropCanvas.width = cw; cropCanvas.height = ch;
+        cropCtx.fillStyle = '#fff';
+        cropCtx.fillRect(0, 0, cw, ch);
+        cropCtx.drawImage(fullCanvas, cx0, cy0, cw, ch, 0, 0, cw, ch);
+        const imgData = cropCtx.getImageData(0, 0, cw, ch);
+        const res = applyInkSaver(imgData, mode, bw);
+        stats.before += res.inkBefore;
+        stats.after += res.inkAfter;
+        if (res.isDarkPage) stats.darkPages++;
+        cropCtx.putImageData(imgData, 0, 0);
+
+        const blob = await new Promise(r => cropCanvas.toBlob(r, 'image/jpeg', 0.90));
+        const img = await outDoc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        return { isImage: true, img, width: cw, height: ch };
+      };
+    }
+
     async function generate() {
       const o = readOpts();
       $('go').disabled = true; $('result').hidden = true; $('thumbs').innerHTML = '';
@@ -4479,13 +4801,19 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           sessions = [{ pages: used, slots: [] }];
         } else {
           const indices = parseRange(o.range, S.info.length);
-          sessions = makeSessions(indices, o);
-          trims = o.trim ? await measureTrims(indices, o) : null;
+          sessions = makeSessions(indices, o, selectedChapterGroups(o));
+          const usedPages = [...new Set(sessions.flatMap(s => s.pages))];
+          trims = o.trim ? await measureTrims(usedPages, o) : null;
           plan = markTurns(planLayout(sessions, o, aspectFn(S.info, trims)), o.flip);
         }
         plan.bw = o.colour === 'bw';
-        setStatus('Building PDF…'); await tick();
-        const bytes = await renderPdf(S.srcDoc, S.info, trims, plan, sessions, async m => { setStatus(m); await tick(); });
+        plan.docName = S.name;
+        const inkStats = { before: 0, after: 0, darkPages: 0 };
+        const rasterizer = o.inkSaver !== 'off' ? makeInkRasterizer(S.pdfjs, o.inkSaver, plan.bw, inkStats) : null;
+        setStatus(rasterizer ? 'Optimizing ink & building PDF…' : 'Building PDF…'); await tick();
+        const bytes = await renderPdf(S.srcDoc, S.info, trims, plan, sessions, async m => { setStatus(m); await tick(); }, rasterizer);
+        const savedPct = (rasterizer && inkStats.before > 0) ? Math.max(0, Math.round((1 - inkStats.after / inkStats.before) * 100)) : 0;
+        $('inkSavedBadge').textContent = rasterizer ? (savedPct > 0 ? `~${savedPct}% less ink` : 'Optimized') : '';
         if (S.url) URL.revokeObjectURL(S.url);
         S.url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
         $('dl').href = S.url; $('dl').download = `${S.name}-${o.layout}.pdf`; $('open').href = S.url;
@@ -4495,6 +4823,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           ? 'In the print dialog, turn two-sided printing off, keep Portrait orientation and the same paper size, and choose actual size (100%).'
           : `In the print dialog, turn on two-sided printing with flip on ${edge} edge, keep Portrait orientation and the same paper size, and choose actual size (100%).`)
           + (plan.bw ? ' Also set Colour to Black and white, so the printer uses only black ink.' : '')
+          + (rasterizer && savedPct > 0 ? ` Ink saver (${o.inkSaver}) reduced estimated ink coverage by ~${savedPct}%.` : '')
           + (plan.pages.some(pg => pg.w > pg.h || pg.turn) ? ' Pages look sideways or upside down on screen because they\u2019re pre-rotated onto upright sheets for your printer; they print the right way up.' : '');
         if (o.layout === 'cards') {
           const c = plan.sessions[0];
@@ -4506,7 +4835,7 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
           $('sessTable').innerHTML = `<thead><tr><th>Session</th><th>Source pages</th><th>PDF pages</th><th>Sheets</th>${multi ? '<th></th>' : ''}</tr></thead><tbody>${rows}</tbody>`;
         }
         $('result').hidden = false;
-        setStatus(`Done: ${plan.sheets} sheet${plan.sheets === 1 ? '' : 's'}, ${plan.pages.length} printed side${plan.pages.length === 1 ? '' : 's'}.`);
+        setStatus(`Done: ${plan.sheets} sheet${plan.sheets === 1 ? '' : 's'}, ${plan.pages.length} printed side${plan.pages.length === 1 ? '' : 's'}${rasterizer && savedPct > 0 ? ` · ~${savedPct}% less ink` : ''}.`);
         await renderThumbs(bytes, plan.singleSided);
       } catch (e) {
         console.error(e);
@@ -4608,6 +4937,95 @@ Happens in the matrix</pre><span class="res">Split by ---</span>
         renderChapters();
       }
     });
+    async function buildCalibrationPdf(o) {
+      const [pw, ph] = PAPER[o.paper] || PAPER.a4;
+      const PW = Math.min(pw, ph), PH = Math.max(pw, ph);
+      const pm = PAPER_META[o.paper] || PAPER_META.a4;
+      const flip = o.flip === 'short' ? 'short' : 'long';
+      const out = await PDFDocument.create();
+      out.setTitle('Pustika 1-Sheet Duplex Calibration Test');
+      out.setProducer('Pustika');
+      const f = await out.embedFont(StandardFonts.Helvetica);
+      const fb = await out.embedFont(StandardFonts.HelveticaBold);
+      const ink = rgb(0.1, 0.1, 0.1), muted = rgb(0.45, 0.45, 0.45), light = rgb(0.75, 0.75, 0.75);
+      const M = 10 * MM;
+      const P = PDFLib;
+
+      const drawCross = (page, x, y, r = 6) => {
+        page.drawLine({ start: { x: x - r, y }, end: { x: x + r, y }, thickness: 0.7, color: ink });
+        page.drawLine({ start: { x, y: y - r }, end: { x, y: y + r }, thickness: 0.7, color: ink });
+        page.drawCircle({ x, y, size: r * 0.55, borderColor: ink, borderWidth: 0.6 });
+      };
+
+      const drawSide = (sideName, isBack) => {
+        const page = out.addPage([PW, PH]);
+        const turn = isBack && flip === 'short';
+        if (turn) page.pushOperators(P.pushGraphicsState(), P.concatTransformationMatrix(-1, 0, 0, -1, PW, PH));
+
+        // Hairline 10mm margin box & corner registration crosshairs
+        page.drawRectangle({ x: M, y: M, width: PW - 2 * M, height: PH - 2 * M, borderColor: light, borderWidth: 0.6 });
+        drawCross(page, M + 12, PH - M - 12);
+        drawCross(page, PW - M - 12, PH - M - 12);
+        drawCross(page, M + 12, M + 12);
+        drawCross(page, PW - M - 12, M + 12);
+        drawCross(page, PW / 2, PH / 2, 10);
+
+        // Center fold dashed guides (horizontal & vertical)
+        for (let y = M; y < PH - M; y += 10) page.drawLine({ start: { x: PW / 2, y }, end: { x: PW / 2, y: Math.min(PH - M, y + 4) }, thickness: 0.4, color: light });
+        for (let x = M; x < PW - M; x += 10) page.drawLine({ start: { x, y: PH / 2 }, end: { x: Math.min(PW - M, x + 4), y: PH / 2 }, thickness: 0.4, color: light });
+
+        // Big UP arrow + Side label
+        const cx = PW / 2, topY = PH - 44 * MM;
+        page.drawLine({ start: { x: cx, y: topY - 26 }, end: { x: cx, y: topY + 18 }, thickness: 2, color: ink });
+        page.drawLine({ start: { x: cx - 10, y: topY + 6 }, end: { x: cx, y: topY + 18 }, thickness: 2, color: ink });
+        page.drawLine({ start: { x: cx + 10, y: topY + 6 }, end: { x: cx, y: topY + 18 }, thickness: 2, color: ink });
+        const upTxt = 'THIS WAY UP';
+        page.drawText(upTxt, { x: cx - fb.widthOfTextAtSize(upTxt, 11) / 2, y: topY + 25, size: 11, font: fb, color: ink });
+
+        const big = `${sideName} SIDE`;
+        page.drawText(big, { x: cx - fb.widthOfTextAtSize(big, 24) / 2, y: PH * 0.62, size: 24, font: fb, color: ink });
+        const sub = `Paper: ${pm.name}  |  Setting: Portrait + Flip on ${flip} edge`;
+        page.drawText(sub, { x: cx - f.widthOfTextAtSize(sub, 10.5) / 2, y: PH * 0.62 - 22, size: 10.5, font: f, color: muted });
+
+        // Edge labels
+        const topEdge = `TOP (SHORT EDGE${flip === 'short' ? ' - FLIP HERE' : ''})`;
+        page.drawText(topEdge, { x: cx - f.widthOfTextAtSize(topEdge, 8.5) / 2, y: PH - M - 16, size: 8.5, font: f, color: muted });
+        const sideEdge = `LEFT (LONG EDGE${flip === 'long' ? ' - FLIP HERE' : ''})`;
+        page.drawText(sideEdge, { x: M + 14, y: PH * 0.36, size: 8.5, font: f, color: muted, rotate: degrees(90) });
+
+        // 10 cm physical calibration ruler on Front (verifies 100% Actual Size)
+        if (!isBack) {
+          const rx = cx - 50 * MM, ry = PH * 0.32;
+          page.drawLine({ start: { x: rx, y: ry }, end: { x: rx + 100 * MM, y: ry }, thickness: 0.8, color: ink });
+          for (let cm = 0; cm <= 10; cm++) {
+            const x = rx + cm * 10 * MM, h = cm % 5 === 0 ? 10 : 6;
+            page.drawLine({ start: { x, y: ry }, end: { x, y: ry + h }, thickness: 0.7, color: ink });
+            if (cm % 2 === 0) page.drawText(String(cm), { x: x - 2.5, y: ry + 13, size: 7.5, font: f, color: muted });
+          }
+          const rLab = '10 cm scale check (measure with ruler to confirm 100% Actual Size)';
+          page.drawText(rLab, { x: cx - f.widthOfTextAtSize(rLab, 8.5) / 2, y: ry - 14, size: 8.5, font: f, color: muted });
+        }
+
+        // Verification checklist at bottom
+        const check = isBack
+          ? 'Hold sheet up to light: if both arrows point UP and crosshairs line up, duplex is calibrated!'
+          : 'Print double-sided in Portrait + Actual Size (100%). Low-ink 1-sheet calibration by Pustika.';
+        page.drawText(check, { x: cx - f.widthOfTextAtSize(check, 8.5) / 2, y: M + 18, size: 8.5, font: f, color: muted });
+
+        if (turn) page.pushOperators(P.popGraphicsState());
+      };
+
+      drawSide('FRONT', false);
+      drawSide('BACK', true);
+      return out.save();
+    }
+
+    $('testSheetBtn').addEventListener('click', async () => {
+      const o = readOpts();
+      setStatus('Creating 1-sheet calibration test…');
+      await printPdf(() => buildCalibrationPdf(o), '1-sheet calibration test');
+    });
+
     $('resetSettings').addEventListener('click', () => {
       try { localStorage.removeItem(SETTINGS_KEY); localStorage.removeItem(OLD_SETTINGS_KEY); } catch (e) { }
       location.reload();
